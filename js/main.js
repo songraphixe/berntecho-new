@@ -6,19 +6,11 @@
 (function () {
   'use strict';
 
-  /* ── Supabase client (inline — avoids cross-file scope issues) ── */
-  const SUPA_URL = 'https://irsywbqghfrfdashnpqz.supabase.co';
-  const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyc3l3YnFnaGZyZmRhc2hucHF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNjE3ODQsImV4cCI6MjA5MDYzNzc4NH0.0j6CMv95ZaKh84ro4R7tqPTiaPhB4jb4i-F4io3W1Gw';
-  let _db = null;
-  try {
-    if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
-      _db = window.supabase.createClient(SUPA_URL, SUPA_KEY);
-    }
-  } catch (_) {}
-
+  /* ── Supabase client — reuse db.js singleton to avoid auth-token lock contention ── */
   function _dbReady() {
-    if (!_db) throw new Error('Database not available. Check your internet connection and refresh.');
-    return _db;
+    // db is the global client initialised in db.js (loaded before this file)
+    if (typeof db !== 'undefined' && db) return db;
+    throw new Error('Database not available. Check your internet connection and refresh.');
   }
 
   async function _submitContactForm(data) {
@@ -111,18 +103,32 @@
     initNewsletter();
     initFloatBtns();
     updateActiveNav();
+    initThemeToggle();
   });
 
-  /* ── Apply CMS content (tries Supabase first, falls back to localStorage) ── */
-  async function applyContentFromCloud() {
-    let cloudContent = null;
-    try {
-      cloudContent = await _loadContentFromCloud();
-    } catch (_) {}
-    if (cloudContent) {
-      try { localStorage.setItem('besits_content', JSON.stringify(cloudContent)); } catch (_) {}
-    }
+  /* ── Apply CMS content — render immediately from cache, refresh in background ── */
+  function applyContentFromCloud() {
+    // 1. Paint instantly from localStorage (never blocks rendering)
     applyContent();
+
+    // 2. Refresh from Supabase in background if cache is stale (> 1 hour)
+    const CACHE_KEY = 'besits_content_ts';
+    const TTL_MS    = 60 * 60 * 1000;
+    const lastFetch = parseInt(localStorage.getItem(CACHE_KEY) || '0', 10);
+    if (Date.now() - lastFetch < TTL_MS) return; // still fresh, skip network call
+
+    (async () => {
+      try {
+        const cloudContent = await _loadContentFromCloud();
+        if (cloudContent) {
+          const cached = localStorage.getItem('besits_content');
+          const changed = JSON.stringify(cloudContent) !== cached;
+          localStorage.setItem('besits_content', JSON.stringify(cloudContent));
+          localStorage.setItem(CACHE_KEY, String(Date.now()));
+          if (changed) applyContent(); // re-apply only if something actually changed
+        }
+      } catch (_) { /* network unavailable — stick with cached content */ }
+    })();
   }
 
   /* ── Apply CMS content ──────────────────────────────────────── */
@@ -243,7 +249,7 @@
         this.alpha = Math.random() * 0.5 + 0.1;
         // Orange or white
         this.color = Math.random() > 0.7
-          ? `rgba(232,89,26,${this.alpha})`
+          ? `rgba(208,82,21,${this.alpha})`
           : `rgba(255,255,255,${this.alpha * 0.6})`;
       }
       update() {
@@ -344,7 +350,7 @@
         const x = (e.clientX - r.left) / r.width  - 0.5;
         const y = (e.clientY - r.top)  / r.height - 0.5;
         card.style.transform = `perspective(800px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateZ(8px)`;
-        card.style.boxShadow = `${-x * 20}px ${-y * 20}px 40px rgba(0,0,0,0.4), 0 0 30px rgba(232,89,26,0.08)`;
+        card.style.boxShadow = `${-x * 20}px ${-y * 20}px 40px rgba(0,0,0,0.4), 0 0 30px rgba(208,82,21,0.08)`;
       });
       card.addEventListener('mouseleave', () => {
         card.style.transform = '';
@@ -515,6 +521,53 @@
           }
         }
       });
+    });
+  }
+
+  /* ── Light / Dark Mode Toggle ───────────────────────────────── */
+  function initThemeToggle() {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    const html        = document.documentElement;
+    const STORAGE_KEY = 'besits-theme';
+
+    const ICON_SUN  = '<i class="fas fa-sun"></i>';
+    const ICON_MOON = '<i class="fas fa-moon"></i>';
+
+    const logoImg = document.querySelector('.navbar-brand img, [class*="navbar-brand"] img');
+
+    function swapLogo(mode) {
+      if (!logoImg) return;
+      // Derive base path from the original src (always set on the img tag in HTML)
+      const src = logoImg.getAttribute('src') || '';
+      const base = src.includes('../MEDIA/') ? '../MEDIA/' : 'MEDIA/';
+      logoImg.src = mode === 'light'
+        ? base + 'FULL LOGO.png'
+        : base + 'BESITS FULL LOGO WHITE.png';
+    }
+
+    function applyTheme(mode, save) {
+      if (mode === 'light') {
+        html.classList.add('light-mode');
+      } else {
+        html.classList.remove('light-mode');
+      }
+      swapLogo(mode);
+      btn.innerHTML = mode === 'light' ? ICON_MOON : ICON_SUN;
+      btn.title     = mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+      if (save) localStorage.setItem(STORAGE_KEY, mode);
+    }
+
+    // Load saved preference (default: dark) — also swaps logo on initial load
+    const saved = localStorage.getItem(STORAGE_KEY) || 'dark';
+    applyTheme(saved, false);
+    // Ensure logo is correct even if page was already in light-mode via no-flash script
+    swapLogo(saved);
+
+    btn.addEventListener('click', () => {
+      const current = localStorage.getItem(STORAGE_KEY) || 'dark';
+      applyTheme(current === 'light' ? 'dark' : 'light', true);
     });
   }
 

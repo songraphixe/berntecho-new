@@ -8,356 +8,1083 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script>if(localStorage.getItem("besits-theme")==="light")document.documentElement.classList.add("light-mode");</script>
+
   <style>
-    /* Shop-specific extras */
-    .shop-search {
-      display: flex; align-items:center; gap:12px; margin-bottom:28px;
+    /* ════════════════════════════════════════════
+       SHOP WHITE THEME
+    ════════════════════════════════════════════ */
+    .shop-wrap {
+      background: #f5f4f2;
+      min-height: 60vh;
     }
-    .shop-search input {
-      flex:1; background:var(--glass-2); border:1px solid var(--border);
-      border-radius:var(--r-full); padding:12px 20px; font-size:14px;
-      color:var(--text); font-family:var(--font-body); outline:none;
-      transition:border-color var(--t);
-    }
-    .shop-search input::placeholder { color:var(--text-4); }
-    .shop-search input:focus { border-color:var(--border-orange); }
-    .shop-search i { color:var(--text-3); font-size:16px; margin-left:-44px; pointer-events:none; }
 
-    .badge-new { background:var(--orange); color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); margin-left:8px; letter-spacing:0.08em; }
-    .badge-hot { background:#ef4444; color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:var(--r-full); margin-left:8px; }
+    /* ── Shop Hero ── */
+    .shop-hero-light {
+      background: #fff;
+      border-bottom: 1px solid #e9e9e9;
+      padding: 72px 0 52px;
+    }
+    .shop-hero-light .s-tag {
+      background: #f0ede8;
+      color: #8a4420;
+      border: none;
+    }
+    .shop-hero-light h1 {
+      font-family: var(--font-head);
+      font-size: clamp(28px,5vw,48px);
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -0.025em;
+      margin: 10px 0 8px;
+    }
+    .shop-hero-light p {
+      font-size: 16px;
+      color: #666;
+      max-width: 520px;
+    }
 
-    /* Empty state */
-    .no-products { text-align:center; padding:80px 0; color:var(--text-3); }
-    .no-products i { font-size:48px; margin-bottom:16px; display:block; }
+    /* ── Search ── */
+    .shop-search-wrap {
+      background: #fff;
+      border-bottom: 1px solid #e9e9e9;
+      padding: 20px 0;
+      position: sticky;
+      top: 68px;
+      z-index: 100;
+    }
+    .shop-search-inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .shop-search-box {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .shop-search-box input {
+      width: 100%;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      padding: 11px 16px 11px 42px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: #111;
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .shop-search-box input:focus { border-color: #b94510; background: #fff; }
+    .shop-search-box i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+      font-size: 14px;
+      pointer-events: none;
+    }
 
-    /* Quick-view overlay button on card image */
-    .shop-card-img { position: relative; }
-    .qv-btn {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%) translateY(8px);
-      background: rgba(10,10,10,0.85); backdrop-filter: blur(8px);
-      color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 9999px;
-      padding: 8px 20px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.03em;
-      cursor: pointer; opacity: 0; transition: all 0.25s; white-space: nowrap;
-      display: flex; align-items: center; gap: 7px;
+    /* ── Category Tabs ── */
+    .cat-tabs-light {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .shop-card:hover .qv-btn { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .cat-tab-light {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #ddd;
+      background: #fff;
+      color: #444;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+    .cat-tab-light:hover { border-color: #b94510; color: #b94510; }
+    .cat-tab-light.active { background: #111; border-color: #111; color: #fff; }
 
-    /* Product modal */
-    .pv-overlay {
-      position: fixed; inset: 0; z-index: 9000;
-      background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center;
-      padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    /* ── Products Grid ── */
+    .shop-grid-light {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 32px 0 48px;
     }
-    .pv-overlay.open { opacity: 1; pointer-events: all; }
-    .pv-modal {
-      background: #111; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 20px; overflow: hidden; max-width: 860px; width: 100%;
-      display: grid; grid-template-columns: 1fr 1fr;
-      max-height: 90vh; transform: scale(0.94); transition: transform 0.3s;
-    }
-    .pv-overlay.open .pv-modal { transform: scale(1); }
-    @media (max-width: 640px) { .pv-modal { grid-template-columns: 1fr; } }
-    .pv-img-side {
-      background: #0a0a0a; display: flex; align-items: center; justify-content: center;
-      min-height: 320px; overflow: hidden;
-    }
-    .pv-img-side img { width: 100%; height: 100%; object-fit: cover; }
-    .pv-body { padding: 40px 36px; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; }
-    @media (max-width: 640px) { .pv-body { padding: 28px 24px; } }
-    .pv-cat { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
-    .pv-title { font-family: var(--font-head); font-size: clamp(18px,2.5vw,26px); font-weight: 800; color: rgba(255,255,255,0.95); line-height: 1.25; margin-bottom: 12px; }
-    .pv-price { font-size: 28px; font-weight: 800; color: var(--orange); margin-bottom: 16px; }
-    .pv-desc { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.75; margin-bottom: 28px; }
-    .pv-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-    .pv-close {
-      position: absolute; top: 16px; right: 16px;
-      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
-      color: rgba(255,255,255,0.6); border-radius: 50%; width: 36px; height: 36px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: all 0.2s; font-size: 16px;
-    }
-    .pv-close:hover { background: rgba(232,89,26,0.2); border-color: var(--orange); color: #fff; }
+    @media (max-width: 900px) { .shop-grid-light { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 500px) { .shop-grid-light { grid-template-columns: 1fr; } }
 
-    /* Quote CTA card */
-    .quote-cta-card {
-      background:var(--glass-1); border:1px solid var(--border);
-      border-radius:var(--r-md); padding:28px 32px; margin-top:52px;
-      display:flex; align-items:center; gap:24px; flex-wrap:wrap;
-      transition:border-color var(--t);
+    /* ── Product Card ── */
+    .pcard {
+      background: #fff;
+      border-radius: 14px;
+      border: 1.5px solid #ebebeb;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
+      position: relative;
     }
-    .quote-cta-card:hover { border-color:var(--border-orange); }
-    .quote-cta-card i { font-size:40px; color:var(--orange); flex-shrink:0; }
-    .quote-cta-card h3 { font-size:17px; font-weight:700; color:var(--text); margin-bottom:5px; font-family:var(--font-head); }
-    .quote-cta-card p { font-size:14px; color:var(--text-2); }
+    .pcard:hover {
+      box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+      transform: translateY(-4px);
+      border-color: #d0ccc7;
+    }
+    .pcard-img {
+      position: relative;
+      aspect-ratio: 1/1;
+      overflow: hidden;
+      background: #f0ede8;
+    }
+    .pcard-img img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.4s ease;
+    }
+    .pcard-img img.img-alt {
+      opacity: 0;
+    }
+    .pcard:hover .pcard-img img.img-main { opacity: 0; }
+    .pcard:hover .pcard-img img.img-alt  { opacity: 1; }
+
+    .pcard-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+    .pcard-badge.badge-new { background: #111; color: #fff; }
+    .pcard-badge.badge-hot { background: #c0392b; color: #fff; }
+
+    .pcard-quick {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: rgba(10,10,10,0.88);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.25s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+    .pcard:hover .pcard-quick {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .pcard-body { padding: 16px 18px 20px; }
+    .pcard-cat {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #b94510;
+      margin-bottom: 5px;
+    }
+    .pcard-name {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
+    .pcard-price {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111;
+      font-family: var(--font-head);
+      margin-bottom: 12px;
+    }
+    .pcard-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-wa {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #25D366;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-body);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-wa:hover { background: #1ebe5d; transform: translateY(-1px); }
+    .btn-details {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f4f2;
+      color: #444;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-details:hover { background: #ebebeb; color: #111; border-color: #bbb; }
+
+    /* ── Product Modal ── */
+    .pm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .pm-overlay.open { opacity: 1; pointer-events: all; }
+
+    .pm-modal {
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      max-width: 900px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      transform: scale(0.95) translateY(12px);
+      transition: transform 0.3s;
+    }
+    .pm-overlay.open .pm-modal { transform: scale(1) translateY(0); }
+    @media (max-width: 660px) { .pm-modal { grid-template-columns: 1fr; } }
+
+    /* Left: image gallery */
+    .pm-gallery {
+      background: #f5f4f2;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .pm-main-img {
+      aspect-ratio: 1/1;
+      overflow: hidden;
+      position: relative;
+    }
+    .pm-main-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.25s;
+    }
+    .pm-thumbs {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: #eceae6;
+      flex-wrap: wrap;
+    }
+    .pm-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.2s;
+      flex-shrink: 0;
+    }
+    .pm-thumb.active { border-color: #111; }
+    .pm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Video embed in gallery */
+    .pm-video-wrap {
+      padding: 12px;
+      background: #eceae6;
+    }
+    .pm-video-wrap .pm-vid-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 6px;
+    }
+    .pm-video-wrap iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: none;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* Right: product details */
+    .pm-body {
+      padding: 36px 32px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 660px) { .pm-body { padding: 24px 20px 28px; } }
+
+    .pm-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.06);
+      border: 1.5px solid rgba(0,0,0,0.10);
+      color: #444;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      z-index: 10;
+    }
+    .pm-close:hover { background: rgba(0,0,0,0.12); color: #111; }
+
+    .pm-cat-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #b94510;
+      margin-bottom: 8px;
+    }
+    .pm-title {
+      font-family: var(--font-head);
+      font-size: clamp(18px,2.5vw,24px);
+      font-weight: 800;
+      color: #111;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .pm-sku {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 14px;
+    }
+    .pm-price {
+      font-family: var(--font-head);
+      font-size: 30px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 16px;
+    }
+    .pm-desc {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .pm-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pm-features li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      color: #333;
+    }
+    .pm-features li i {
+      color: #25a244;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .pm-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .pm-btn-wa {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: #25D366;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font-body);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .pm-btn-wa:hover { background: #1ebe5d; }
+    .pm-btn-quote {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: #f5f4f2;
+      color: #333;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: var(--font-body);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .pm-btn-quote:hover { background: #ebebeb; border-color: #bbb; color: #111; }
+    .pm-trust {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #999;
+      margin-top: 12px;
+    }
+    .pm-trust i { color: #b94510; }
+
+    /* ── Bulk CTA ── */
+    .bulk-cta {
+      background: #fff;
+      border: 1.5px solid #e5e5e5;
+      border-radius: 14px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .bulk-cta i { font-size: 36px; color: #b94510; flex-shrink: 0; }
+    .bulk-cta h3 { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 3px; font-family: var(--font-head); }
+    .bulk-cta p { font-size: 13.5px; color: #666; }
+    .bulk-cta a { background: #111; color: #fff; padding: 11px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 0.2s; }
+    .bulk-cta a:hover { background: #333; }
+
+    /* ── No results ── */
+    .no-products { text-align: center; padding: 60px 0; color: #999; grid-column: 1/-1; }
+    .no-products i { font-size: 40px; display: block; margin-bottom: 12px; }
+
+    /* ── Modal position fix ── */
+    .pm-modal { position: relative; }
   </style>
 </head>
 <body>
-<!-- Product Quick-View Modal -->
-<div class="pv-overlay" id="pv-overlay" role="dialog" aria-modal="true" aria-label="Product Preview">
-  <div class="pv-modal" id="pv-modal" style="position:relative;">
-    <button class="pv-close" id="pv-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
-    <div class="pv-img-side"><img id="pv-img" src="" alt="" /></div>
-    <div class="pv-body">
-      <div class="pv-cat" id="pv-cat"></div>
-      <h2 class="pv-title" id="pv-title"></h2>
-      <div class="pv-price" id="pv-price"></div>
-      <p class="pv-desc" id="pv-desc"></p>
-      <div class="pv-actions">
-        <a href="contact.html" class="btn btn-primary">Request Quote <i class="fas fa-arrow-right"></i></a>
-        <a href="https://wa.me/233243543893" class="btn btn-glass" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+
+<!-- ════════════════════════════════════════════
+     PRODUCT MODAL
+════════════════════════════════════════════ -->
+<div class="pm-overlay" id="pm-overlay" role="dialog" aria-modal="true" aria-label="Product details">
+  <div class="pm-modal" id="pm-modal">
+    <button class="pm-close" id="pm-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
+
+    <!-- Left: gallery -->
+    <div class="pm-gallery" id="pm-gallery">
+      <div class="pm-main-img">
+        <img id="pm-main-img" src="" alt="" />
+      </div>
+      <div class="pm-thumbs" id="pm-thumbs"></div>
+      <div class="pm-video-wrap" id="pm-video-wrap" style="display:none">
+        <div class="pm-vid-label" style="display:flex;align-items:center;">
+          <i class="fas fa-play-circle" style="margin-right:5px;"></i>
+          <span>Product Video</span>
+          <span id="pm-vid-tabs" style="margin-left:auto;display:flex;gap:5px;"></span>
+        </div>
+        <iframe id="pm-video-iframe" src="" allow="autoplay; encrypted-media; fullscreen" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <!-- Right: details -->
+    <div class="pm-body">
+      <div class="pm-cat-tag" id="pm-cat"></div>
+      <h2 class="pm-title" id="pm-title"></h2>
+      <div class="pm-sku" id="pm-sku"></div>
+      <div class="pm-price" id="pm-price"></div>
+      <p class="pm-desc" id="pm-desc"></p>
+      <ul class="pm-features" id="pm-features"></ul>
+      <div class="pm-actions">
+        <a id="pm-wa-btn" href="#" class="pm-btn-wa" target="_blank">
+          <i class="fab fa-whatsapp"></i> Order on WhatsApp
+        </a>
+        <a href="contact.html" class="pm-btn-quote">
+          <i class="fas fa-file-invoice"></i> Request a Quote
+        </a>
+      </div>
+      <div class="pm-trust">
+        <i class="fas fa-shield-halved"></i>
+        Genuine products · Expert installation support · Ghana-wide delivery
       </div>
     </div>
   </div>
 </div>
 
+<!-- Global elements -->
 <div id="scroll-progress"></div>
 <div class="top-bar"><div class="container"><div class="top-bar-left"><div class="top-bar-item"><i class="fas fa-phone"></i><a href="tel:+233243543893">+233 243 543 893</a></div><div class="top-bar-item"><i class="fas fa-envelope"></i><a href="mailto:support@berntecho.com">support@berntecho.com</a></div><div class="top-bar-item"><i class="fas fa-location-dot"></i><span>Afienya, Ghana</span></div></div><div class="top-bar-right"><span>Anything IT, We fix it.</span></div></div></div>
-<nav class="navbar"><div class="container"><a href="index.html" class="`navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a><ul class="navbar-nav"><li><a href="index.html" class="nav-link">Home</a></li><li><a href="about.html" class="nav-link">About</a></li><li><a href="services.html" class="nav-link">Services</a></li><li><a href="shop.html" class="nav-link active">Shop</a></li><li><a href="training.html" class="nav-link">Training</a></li><li><a href="gallery.html" class="nav-link">Gallery</a></li><li><a href="blog.html" class="nav-link">Blog</a></li><li><a href="faq.html" class="nav-link">FAQ</a></li><li><a href="contact.html" class="nav-link">Contact</a></li></ul><a href="contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a><button class="hamburger"><span></span><span></span><span></span></button></div></nav>
+<nav class="navbar"><div class="container"><a href="index.html" class="navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a><ul class="navbar-nav"><li><a href="index.html" class="nav-link">Home</a></li><li><a href="about.html" class="nav-link">About</a></li><li><a href="services.html" class="nav-link">Services</a></li><li><a href="shop.html" class="nav-link active">Shop</a></li><li><a href="training.html" class="nav-link">Training</a></li><li><a href="gallery.html" class="nav-link">Gallery</a></li><li><a href="blog.html" class="nav-link">Blog</a></li><li><a href="faq.html" class="nav-link">FAQ</a></li><li><a href="contact.html" class="nav-link">Contact</a></li></ul><a href="contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a><button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode"><i class="fas fa-sun"></i></button><button class="hamburger"><span></span><span></span><span></span></button></div></nav>
 <div class="mobile-nav"><button class="mnav-close"><i class="fas fa-xmark"></i></button><a href="index.html" class="nav-link">Home</a><a href="about.html" class="nav-link">About</a><a href="services.html" class="nav-link">Services</a><a href="shop.html" class="nav-link active">Shop</a><a href="training.html" class="nav-link">Training</a><a href="gallery.html" class="nav-link">Gallery</a><a href="blog.html" class="nav-link">Blog</a><a href="faq.html" class="nav-link">FAQ</a><a href="contact.html" class="nav-link">Contact</a><div class="navbar-cta"><a href="contact.html" class="btn-nav">Get a Quote <i class="fas fa-arrow-right"></i></a></div></div>
 
-<!-- Shop Hero -->
-<div class="shop-hero">
-  <div class="container"><div class="shop-hero-content">
+<!-- ════════════════════════════════════════════
+     SHOP HERO
+════════════════════════════════════════════ -->
+<div class="shop-hero-light">
+  <div class="container">
     <span class="s-tag"><i class="fas fa-circle-dot"></i> Direct From BESITS</span>
     <h1>Our Shop</h1>
     <p>Quality security &amp; IT equipment from certified brands — with expert support included.</p>
-  </div></div>
+  </div>
 </div>
 
-<!-- Shop Content -->
-<section class="section section-darker">
+<!-- ════════════════════════════════════════════
+     SEARCH + FILTER
+════════════════════════════════════════════ -->
+<div class="shop-search-wrap">
   <div class="container">
-
-    <!-- Search & Filters -->
-    <div class="reveal">
-      <div class="shop-search">
-        <input type="text" id="shop-search" placeholder="Search products…" />
+    <div class="shop-search-inner">
+      <div class="shop-search-box">
         <i class="fas fa-magnifying-glass"></i>
+        <input type="text" id="shop-search" placeholder="Search products…" autocomplete="off" />
       </div>
-      <div class="cat-tabs">
-        <button class="cat-tab active" data-filter="all">All Products</button>
-        <button class="cat-tab" data-filter="cctv">CCTV Kits</button>
-        <button class="cat-tab" data-filter="fence">Electric Fence</button>
-        <button class="cat-tab" data-filter="gps">GPS Devices</button>
-        <button class="cat-tab" data-filter="access">Access Control</button>
-        <button class="cat-tab" data-filter="solar">Solar</button>
-        <button class="cat-tab" data-filter="it">IT Accessories</button>
+      <div class="cat-tabs-light">
+        <button class="cat-tab-light active" data-filter="all">All</button>
+        <button class="cat-tab-light" data-filter="cctv">CCTV Kits</button>
+        <button class="cat-tab-light" data-filter="fence">Electric Fence</button>
+        <button class="cat-tab-light" data-filter="gps">GPS Tracking</button>
+        <button class="cat-tab-light" data-filter="access">Access Control</button>
+        <button class="cat-tab-light" data-filter="solar">Solar</button>
+        <button class="cat-tab-light" data-filter="it">IT &amp; Network</button>
       </div>
     </div>
+  </div>
+</div>
 
-    <!-- Products Grid -->
-    <div class="shop-grid" id="shop-grid">
+<!-- ════════════════════════════════════════════
+     PRODUCTS GRID
+════════════════════════════════════════════ -->
+<div class="shop-wrap">
+  <div class="container">
+    <div class="shop-grid-light" id="shop-grid"></div>
 
-      <div class="shop-card reveal d1" data-category="cctv" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/CCTV CATEGORY/CCTV Starter Kit (4-Camera).jpg" alt="CCTV Starter Kit" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">CCTV Kits</div>
-          <h3>CCTV Starter Kit (4-Camera)<span class="badge-new">NEW</span></h3>
-          <div class="price">GHS 850</div>
-          <p class="desc">4 HD cameras, DVR, 20m cables, power supply. Plug-and-play with mobile app viewing.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d2" data-category="cctv" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/CCTV CATEGORY/CCTV Pro Kit (8-Camera).png" alt="CCTV Pro Kit" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">CCTV Kits</div>
-          <h3>CCTV Pro Kit (8-Camera)<span class="badge-hot">HOT</span></h3>
-          <div class="price">GHS 1,600</div>
-          <p class="desc">8 IP cameras, NVR, PoE switch, 1TB storage. Night vision and motion detection included.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d3" data-category="fence" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Electric Fence Energizer Kit.jpg" alt="Electric Fence Kit" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">Electric Fence</div>
-          <h3>Electric Fence Energizer Kit</h3>
-          <div class="price">GHS 1,200</div>
-          <p class="desc">Complete kit: energizer, fence wire, insulators, warning signs, and alarm module for 100m perimeter.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d1" data-category="gps" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/CCTV CATEGORY/GPS Tracking.jpg" alt="GPS Tracker Pro" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">GPS Devices</div>
-          <h3>GPS Tracker Pro (Vehicle)<span class="badge-new">NEW</span></h3>
-          <div class="price">GHS 320</div>
-          <p class="desc">Real-time vehicle tracking, mobile app, geo-fence alerts, speed monitoring, 12-month subscription.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d2" data-category="gps" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/gps-asset.jpg" alt="GPS Asset Tracker" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">GPS Devices</div>
-          <h3>GPS Asset Tracker</h3>
-          <div class="price">GHS 220</div>
-          <p class="desc">Compact tracker with long battery. Ideal for equipment, generators, and cargo containers.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d3" data-category="access" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Access Control.jpeg" alt="Fingerprint Access Controller" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">Access Control</div>
-          <h3>Fingerprint Access Controller</h3>
-          <div class="price">GHS 480</div>
-          <p class="desc">Biometric + RFID + PIN entry. Holds up to 1,000 users with full access log.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d1" data-category="solar" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Solar Installation.jpg" alt="Solar Inverter" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">Solar</div>
-          <h3>1.5KVA Solar Inverter</h3>
-          <div class="price">GHS 950</div>
-          <p class="desc">Hybrid inverter with built-in MPPT charge controller. Supports 24V battery and grid connection.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d2" data-category="it" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/CCTV CATEGORY/8-Port PoE Network Switch.jpg" alt="PoE Network Switch" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">IT Accessories</div>
-          <h3>8-Port PoE Network Switch</h3>
-          <div class="price">GHS 380</div>
-          <p class="desc">Gigabit PoE switch for IP cameras, phones, and access points over CAT6 cable.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="shop-card reveal d3" data-category="it" data-tilt>
-        <div class="shop-card-img"><img src="MEDIA/shop/router.jpg" alt="WiFi Router" loading="lazy" /></div>
-        <div class="shop-card-body">
-          <div class="prod-cat-tag">IT Accessories</div>
-          <h3>Dual-Band WiFi Router AC1200</h3>
-          <div class="price">GHS 280</div>
-          <p class="desc">Dual-band router with 4 LAN ports and strong signal for homes and small offices.</p>
-          <div class="shop-card-actions">
-            <a href="contact.html" class="btn btn-primary">Request Quote</a>
-            <a href="contact.html" class="btn btn-glass">Enquire</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Bulk Quote Card -->
-    <div class="quote-cta-card reveal">
-      <i class="fas fa-circle-info"></i>
-      <div style="flex:1;min-width:200px">
+    <!-- Bulk Quote CTA -->
+    <div class="bulk-cta">
+      <i class="fas fa-boxes-stacked"></i>
+      <div style="flex:1;min-width:180px">
         <h3>Need bulk pricing or a custom order?</h3>
-        <p>For large orders, commercial projects, or items not listed — get in touch for a tailored quote.</p>
+        <p>For large orders, commercial projects, or items not listed — we'll build you a tailored quote.</p>
       </div>
-      <a href="contact.html" class="btn btn-primary">Request a Quote <i class="fas fa-arrow-right"></i></a>
+      <a href="contact.html">Request a Quote <i class="fas fa-arrow-right" style="margin-left:6px;"></i></a>
     </div>
+  </div>
+</div>
 
+<section class="cta-band reveal">
+  <div class="container">
+    <h2>Need Help Choosing the Right Equipment?</h2>
+    <p>Our team will assess your needs and recommend the best solution at the best price.</p>
+    <div class="btn-group">
+      <a href="contact.html" class="btn" style="background:#fff;color:#b94510;font-weight:700;">Talk to an Expert <i class="fas fa-arrow-right"></i></a>
+      <a href="tel:+233243543893" class="btn" style="background:rgba(0,0,0,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);"><i class="fas fa-phone"></i> Call Now</a>
+    </div>
   </div>
 </section>
 
-<section class="cta-band reveal">
-  <div class="container"><h2>Need Help Choosing the Right Equipment?</h2><p>Our team will assess your needs and recommend the best solution at the best price.</p>
-  <div class="btn-group"><a href="contact.html" class="btn" style="background:#fff;color:var(--orange);font-weight:700;">Talk to an Expert <i class="fas fa-arrow-right"></i></a><a href="tel:+233243543893" class="btn" style="background:rgba(0,0,0,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);"><i class="fas fa-phone"></i> Call Now</a></div></div>
-</section>
+<footer class="footer"><div class="container"><div class="footer-grid"><div><img src="MEDIA/BESITS LOGO.png" alt="BESITS" class="footer-logo" /><p class="footer-desc">Berntecho Electronic Security &amp; IT Solutions — Ghana's trusted partner since 2017.</p></div><div class="footer-col"><h5>Quick Links</h5><div class="footer-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="training.html">Training</a><a href="shop.html">Shop</a><a href="gallery.html">Gallery</a><a href="blog.html">Blog</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div></div><div class="footer-col"><h5>Contact</h5><div class="footer-ci"><i class="fas fa-phone"></i><a href="tel:+233243543893">+233 243 543 893</a></div><div class="footer-ci"><i class="fas fa-envelope"></i><a href="mailto:support@berntecho.com">support@berntecho.com</a></div><div class="footer-ci"><i class="fas fa-location-dot"></i><span>Afienya, Greater Accra, Ghana</span></div><div class="footer-ci"><i class="fas fa-clock"></i><span>Mon–Fri 8AM–6PM · Sat 9AM–3PM</span></div></div><div class="footer-col"><h5>Stay Connected</h5><div class="socials"><a href="#" class="social"><i class="fab fa-facebook-f"></i></a><a href="#" class="social"><i class="fab fa-instagram"></i></a><a href="https://wa.me/233243543893" class="social"><i class="fab fa-whatsapp"></i></a><a href="#" class="social"><i class="fab fa-linkedin-in"></i></a></div><p class="nl-label">Get updates:</p><form class="nl-form" onsubmit="return false;"><input type="email" placeholder="Your email" /><button><i class="fas fa-paper-plane"></i></button></form></div></div></div><div class="footer-bottom"><div class="container">&copy; 2025 BESITS — All rights reserved.</div></div></footer>
 
-<footer class="footer"><div class="container"><div class="footer-grid"><div><img src="MEDIA/BESITS LOGO.png" alt="BESITS" class="footer-logo" /><p class="footer-desc">Berntecho Electronic Security &amp; IT Solutions — Ghana's trusted partner since 2017.</p></div><div class="footer-col"><h5>Quick Links</h5><div class="footer-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="training.html">Training</a><a href="shop.html">Shop</a><a href="gallery.html">Gallery</a><a href="blog.html">Blog</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div></div><div class="footer-col"><h5>Contact</h5><div class="footer-ci"><i class="fas fa-phone"></i><a href="tel:+233243543893">+233 243 543 893</a></div><div class="footer-ci"><i class="fas fa-envelope"></i><a href="mailto:support@berntecho.com">support@berntecho.com</a></div><div class="footer-ci"><i class="fas fa-location-dot"></i><span>Afienya, Greater Accra, Ghana</span></div><div class="footer-ci"><i class="fas fa-clock"></i><span>Mon–Fri 8AM–6PM · Sat 9AM–3PM</span></div></div><div class="footer-col"><h5>Stay Connected</h5><div class="socials"><a href="#" class="social"><i class="fab fa-facebook-f"></i></a><a href="#" class="social"><i class="fab fa-instagram"></i></a><a href="https://wa.me/233243543893" class="social"><i class="fab fa-whatsapp"></i></a><a href="#" class="social"><i class="fab fa-linkedin-in"></i></a></div><p class="nl-label">Get updates:</p><form class="nl-form" onsubmit="return false;"><input type="email" placeholder="Your email" /><button><i class="fas fa-paper-plane"></i></button></form></div></div></div><div class="footer-bottom"><div class="container">&copy; 2024 BESITS — All rights reserved.</div></div></footer>
 <a href="https://wa.me/233243543893" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
 <div class="float-btns"><button id="btn-bottom" class="float-btn"><i class="fas fa-chevron-down"></i></button><button id="btn-top" class="float-btn"><i class="fas fa-chevron-up"></i></button></div>
 
 <script src="js/supabase.min.js" defer></script>
 <script src="js/db.js" defer></script>
 <script src="js/main.js" defer></script>
+
 <script>
-  // Shop live search
-  const searchInput = document.getElementById('shop-search');
-  if (searchInput) {
-    searchInput.addEventListener('input', () => {
-      const q = searchInput.value.toLowerCase();
-      document.querySelectorAll('.shop-card').forEach(card => {
-        const text = card.textContent.toLowerCase();
-        card.style.display = text.includes(q) ? '' : 'none';
+/* ════════════════════════════════════════════
+   DEFAULT PRODUCTS (fallback when DB is empty)
+════════════════════════════════════════════ */
+// Exposed globally so admin.js can import these as first-time seed data
+window.SHOP_PRODUCTS_DEFAULT = [
+  {
+    id: 'cctv-4cam',
+    name: 'CCTV Starter Kit (4-Camera)',
+    cat: 'cctv',
+    catLabel: 'CCTV Kits',
+    price: 'GHS 850',
+    sku: 'CCTV-4CAM',
+    badge: 'NEW',
+    desc: '4 HD cameras, DVR, 20m cables, power supply. Plug-and-play setup with free mobile app for remote viewing.',
+    features: [
+      '4 × 2MP Full HD Cameras',
+      'H.264 DVR Recorder',
+      '20m Cable Set Included',
+      'Mobile App (iOS & Android)',
+      'IR Night Vision — 20m Range',
+      'Motion Detection Alerts'
+    ],
+    images: [
+      'MEDIA/shop/CCTV%20CATEGORY/CCTV%20Starter%20Kit%20(4-Camera).jpg',
+      'MEDIA/shop/cctv-kit.jpg'
+    ],
+    gumletIds: []
+  },
+  {
+    id: 'cctv-8cam',
+    name: 'CCTV Pro Kit (8-Camera)',
+    cat: 'cctv',
+    catLabel: 'CCTV Kits',
+    price: 'GHS 1,600',
+    sku: 'CCTV-8CAM',
+    badge: 'HOT',
+    desc: '8 IP cameras, NVR, PoE switch, 1TB storage. Night vision and motion detection included. Ideal for commercial properties.',
+    features: [
+      '8 × 4MP IP Cameras',
+      'NVR + PoE Switch',
+      '1TB HDD Storage',
+      'Remote Access via App',
+      'Night Vision — 30m Range',
+      'Commercial-grade Build'
+    ],
+    images: [
+      'MEDIA/shop/CCTV%20CATEGORY/CCTV%20Pro%20Kit%20(8-Camera).png',
+      'MEDIA/shop/cctv-pro.jpg'
+    ],
+    gumletIds: []
+  },
+  {
+    id: 'efence-kit',
+    name: 'Electric Fence Energizer Kit',
+    cat: 'fence',
+    catLabel: 'Electric Fence',
+    price: 'GHS 1,200',
+    sku: 'EFENCE-KIT',
+    badge: null,
+    desc: 'Complete perimeter security kit: energizer, fence wire, insulators, warning signs, and alarm module for 100m perimeter.',
+    features: [
+      'High-voltage Energizer',
+      'Galvanised Fence Wire',
+      'UV-resistant Insulators',
+      'Alarm Module Included',
+      'Warning Signage Set',
+      'Covers Up to 100m Perimeter'
+    ],
+    images: [
+      'MEDIA/shop/CCTV%20CATEGORY/Electric%20Fence%20Energizer%20Kit.jpg',
+      'MEDIA/shop/electric-fence.jpg',
+      'MEDIA/shop/CCTV%20CATEGORY/Electric%20Fencing.webp'
+    ],
+    gumletIds: []
+  },
+  {
+    id: 'gps-pro',
+    name: 'GPS Tracker Pro (Vehicle)',
+    cat: 'gps',
+    catLabel: 'GPS Tracking',
+    price: 'GHS 320',
+    sku: 'GPS-PRO',
+    badge: 'NEW',
+    desc: 'Real-time vehicle tracking with mobile app, geo-fence alerts, speed monitoring, and 12-month subscription included.',
+    features: [
+      'Real-time GPS Tracking',
+      'Geo-fence Zone Alerts',
+      'Speed & Route History',
+      'Mobile App (iOS & Android)',
+      '12-Month Subscription',
+      'Compact Hidden Install'
+    ],
+    images: [
+      'MEDIA/shop/CCTV%20CATEGORY/GPS%20Tracking.jpg',
+      'MEDIA/shop/gps-pro.jpg',
+      'MEDIA/shop/CCTV%20CATEGORY/photo_2026-04-01_17-50-43.jpg',
+      'MEDIA/shop/CCTV%20CATEGORY/photo_2026-04-01_17-50-58.jpg'
+    ],
+    gumletIds: ['69d657b3e2653946cb1925b7', '69d657b379cd218090e1f7dc']
+  },
+  {
+    id: 'gps-asset',
+    name: 'GPS Asset Tracker',
+    cat: 'gps',
+    catLabel: 'GPS Tracking',
+    price: 'GHS 220',
+    sku: 'GPS-ASSET',
+    badge: null,
+    desc: 'Compact long-life battery tracker. Ideal for equipment, generators, containers, and valuable assets.',
+    features: [
+      'Long Battery Life (30–90 days)',
+      'Compact & Concealable',
+      'Real-time Location Updates',
+      'Low-battery Alerts',
+      'Shock & Tamper Detection',
+      'Ideal for Equipment & Cargo'
+    ],
+    images: [
+      'MEDIA/shop/gps-asset.jpg',
+      'MEDIA/shop/CCTV%20CATEGORY/photo_2026-04-01_17-51-12.jpg',
+      'MEDIA/shop/CCTV%20CATEGORY/photo_2026-04-01_17-51-21.jpg'
+    ],
+    gumletIds: ['69d657b315722ddd1388dfb6']
+  },
+  {
+    id: 'access-fp',
+    name: 'Fingerprint Access Controller',
+    cat: 'access',
+    catLabel: 'Access Control',
+    price: 'GHS 480',
+    sku: 'ACCESS-FP',
+    badge: null,
+    desc: 'Biometric + RFID + PIN entry system. Holds up to 1,000 users with full access log and time-attendance records.',
+    features: [
+      'Fingerprint + RFID + PIN',
+      'Up to 1,000 Users',
+      'Full Access Log',
+      'Time & Attendance Records',
+      'Electric Lock Compatible',
+      'Backup Battery Included'
+    ],
+    images: [
+      'MEDIA/shop/CCTV%20CATEGORY/Access%20Control.jpeg',
+      'MEDIA/shop/fingerprint.jpg'
+    ],
+    gumletIds: []
+  },
+  {
+    id: 'solar-1.5kva',
+    name: '1.5KVA Solar Inverter',
+    cat: 'solar',
+    catLabel: 'Solar',
+    price: 'GHS 950',
+    sku: 'SOLAR-1.5KVA',
+    badge: null,
+    desc: 'Hybrid inverter with built-in MPPT charge controller. Supports 24V battery bank and grid connection for homes and offices.',
+    features: [
+      '1,500W Output Power',
+      'Built-in MPPT Controller',
+      '24V Battery Compatible',
+      'Grid & Solar Input',
+      'LCD Display Panel',
+      'Pure Sine Wave Output'
+    ],
+    images: [
+      'MEDIA/shop/CCTV%20CATEGORY/Solar%20Installation.jpg',
+      'MEDIA/shop/solar.jpg'
+    ],
+    gumletIds: []
+  },
+  {
+    id: 'net-poe8',
+    name: '8-Port PoE Network Switch',
+    cat: 'it',
+    catLabel: 'IT & Network',
+    price: 'GHS 380',
+    sku: 'NET-POE8',
+    badge: null,
+    desc: 'Gigabit PoE switch powering IP cameras, phones, and access points over CAT6 cable with no extra power adapters needed.',
+    features: [
+      '8 × Gigabit PoE Ports',
+      '2 × Uplink Ports',
+      'Up to 30W Per Port',
+      'Plug-and-Play Setup',
+      'Metal Rackmount Housing',
+      'Compatible with All IP Cameras'
+    ],
+    images: [
+      'MEDIA/shop/CCTV%20CATEGORY/8-Port%20PoE%20Network%20Switch.jpg',
+      'MEDIA/shop/switch.jpg'
+    ],
+    gumletIds: []
+  },
+  {
+    id: 'net-router',
+    name: 'Dual-Band WiFi Router AC1200',
+    cat: 'it',
+    catLabel: 'IT & Network',
+    price: 'GHS 280',
+    sku: 'NET-ROUTER',
+    badge: null,
+    desc: 'AC1200 dual-band router delivering strong, stable WiFi for homes and small offices. 4 LAN ports for wired connections.',
+    features: [
+      'AC1200 Dual-Band (2.4GHz + 5GHz)',
+      '4 × Gigabit LAN Ports',
+      'WPA3 Security',
+      'Beamforming Technology',
+      'Easy App Setup',
+      'Up to 1,200 Mbps'
+    ],
+    images: [
+      'MEDIA/shop/router.jpg'
+    ],
+    gumletIds: []
+  }
+];
+
+/* Normalize DB product to match the shape renderCards() expects */
+function normalizeProduct(p) {
+  return {
+    id:        p.id,
+    name:      p.name,
+    cat:       p.cat,
+    catLabel:  p.cat_label || p.catLabel || p.cat,
+    price:     p.price,
+    sku:       p.sku || '',
+    badge:     p.badge || null,
+    desc:      p.description || p.desc || '',
+    features:  Array.isArray(p.features)   ? p.features   : [],
+    images:    Array.isArray(p.images)     ? p.images     : [],
+    gumletIds: Array.isArray(p.gumlet_ids) ? p.gumlet_ids : (Array.isArray(p.gumletIds) ? p.gumletIds : [])
+  };
+}
+
+let allProducts = window.SHOP_PRODUCTS_DEFAULT.map(normalizeProduct);
+
+/* ════════════════════════════════════════════
+   BUILD PRODUCT CARDS
+════════════════════════════════════════════ */
+function buildWALink(product) {
+  const msg = encodeURIComponent(
+    `Hi BESITS! I'd like to order:\n\nProduct: ${product.name}\nPrice: ${product.price}\nSKU: ${product.sku}\n\nPlease confirm availability and delivery details.\nThank you!`
+  );
+  return `https://wa.me/233243543893?text=${msg}`;
+}
+
+function renderCards(products) {
+  const grid = document.getElementById('shop-grid');
+  if (!products.length) {
+    grid.innerHTML = `<div class="no-products"><i class="fas fa-box-open"></i><p>No products match your search.</p></div>`;
+    return;
+  }
+  grid.innerHTML = products.map(p => {
+    const imgMain  = p.images[0] || '';
+    const imgAlt   = p.images[1] || '';
+    const badgeHtml = p.badge
+      ? `<span class="pcard-badge badge-${p.badge.toLowerCase()}">${p.badge}</span>`
+      : '';
+    return `
+    <div class="pcard reveal" data-id="${p.id}" data-cat="${p.cat}">
+      <div class="pcard-img">
+        ${badgeHtml}
+        <img class="img-main" src="${imgMain}" alt="${p.name}" loading="lazy" />
+        ${imgAlt ? `<img class="img-alt" src="${imgAlt}" alt="${p.name}" loading="lazy" />` : ''}
+        <button class="pcard-quick" data-id="${p.id}"><i class="fas fa-expand-alt"></i> View Details</button>
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">${p.catLabel}</div>
+        <div class="pcard-name">${p.name}</div>
+        <div class="pcard-price">${p.price}</div>
+        <div class="pcard-actions">
+          <a class="btn-wa" href="${buildWALink(p)}" target="_blank" rel="noopener">
+            <i class="fab fa-whatsapp"></i> Order
+          </a>
+          <button class="btn-details" data-id="${p.id}">Details</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Attach modal open to details + quick-view buttons
+  grid.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', e => {
+      const id = el.dataset.id;
+      const prod = allProducts.find(p => p.id === id);
+      if (prod) openModal(prod);
+    });
+  });
+
+  // Force-reveal all cards immediately (they're already in the viewport;
+  // the global IntersectionObserver only runs once on page load and
+  // won't pick up dynamically injected elements)
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+  });
+}
+
+/* ════════════════════════════════════════════
+   MODAL
+════════════════════════════════════════════ */
+let currentImages = [];
+
+function openModal(p) {
+  currentImages = p.images || [];
+
+  // Populate details
+  document.getElementById('pm-cat').textContent   = p.catLabel;
+  document.getElementById('pm-title').textContent = p.name;
+  document.getElementById('pm-sku').textContent   = `SKU: ${p.sku}`;
+  document.getElementById('pm-price').textContent = p.price;
+  document.getElementById('pm-desc').textContent  = p.desc;
+
+  // Features
+  const ul = document.getElementById('pm-features');
+  ul.innerHTML = (p.features || []).map(f =>
+    `<li><i class="fas fa-check-circle"></i>${f}</li>`
+  ).join('');
+
+  // WhatsApp button
+  document.getElementById('pm-wa-btn').href = buildWALink(p);
+
+  // Image gallery
+  const mainImg  = document.getElementById('pm-main-img');
+  const thumbsEl = document.getElementById('pm-thumbs');
+  mainImg.src    = currentImages[0] || '';
+  mainImg.alt    = p.name;
+
+  if (currentImages.length > 1) {
+    thumbsEl.style.display = '';
+    thumbsEl.innerHTML = currentImages.map((src, i) =>
+      `<div class="pm-thumb ${i === 0 ? 'active' : ''}" data-src="${src}">
+         <img src="${src}" alt="${p.name} view ${i+1}" loading="lazy" />
+       </div>`
+    ).join('');
+    thumbsEl.querySelectorAll('.pm-thumb').forEach(th => {
+      th.addEventListener('click', () => {
+        mainImg.style.opacity = '0';
+        setTimeout(() => {
+          mainImg.src = th.dataset.src;
+          mainImg.style.opacity = '1';
+        }, 180);
+        thumbsEl.querySelectorAll('.pm-thumb').forEach(t => t.classList.remove('active'));
+        th.classList.add('active');
       });
     });
+  } else {
+    thumbsEl.style.display = 'none';
   }
 
-  // Product Quick-View
-  (function() {
-    const overlay = document.getElementById('pv-overlay');
-    const closeBtn = document.getElementById('pv-close');
-    if (!overlay) return;
-
-    function openModal(card) {
-      const imgEl  = card.querySelector('.shop-card-img img');
-      const cat    = card.querySelector('.prod-cat-tag')?.textContent || '';
-      const title  = card.querySelector('h3')?.childNodes[0]?.textContent.trim() || '';
-      const price  = card.querySelector('.price')?.textContent || '';
-      const desc   = card.querySelector('.desc')?.textContent || '';
-
-      document.getElementById('pv-img').src = imgEl ? imgEl.src : '';
-      document.getElementById('pv-img').alt = imgEl ? imgEl.alt : '';
-      document.getElementById('pv-cat').textContent = cat;
-      document.getElementById('pv-title').textContent = title;
-      document.getElementById('pv-price').textContent = price;
-      document.getElementById('pv-desc').textContent = desc;
-
-      overlay.classList.add('open');
-      document.body.style.overflow = 'hidden';
+  // Video embed (supports multiple via gumletIds array)
+  const videoWrap   = document.getElementById('pm-video-wrap');
+  const videoIframe = document.getElementById('pm-video-iframe');
+  const vidTabs     = document.getElementById('pm-vid-tabs');
+  const ids = p.gumletIds || [];
+  vidTabs.innerHTML = '';
+  if (ids.length) {
+    videoIframe.src = `https://play.gumlet.io/embed/${ids[0]}?preload=false&autoplay=false`;
+    videoWrap.style.display = '';
+    if (ids.length > 1) {
+      ids.forEach((gid, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = `Vid ${i + 1}`;
+        btn.style.cssText = `font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid ${i===0?'#111':'#ccc'};background:${i===0?'#111':'transparent'};color:${i===0?'#fff':'#888'};cursor:pointer;`;
+        btn.addEventListener('click', () => {
+          videoIframe.src = `https://play.gumlet.io/embed/${gid}?preload=false&autoplay=true`;
+          vidTabs.querySelectorAll('button').forEach((b, bi) => {
+            b.style.background  = bi === i ? '#111' : 'transparent';
+            b.style.color       = bi === i ? '#fff' : '#888';
+            b.style.borderColor = bi === i ? '#111' : '#ccc';
+          });
+        });
+        vidTabs.appendChild(btn);
+      });
     }
+  } else {
+    videoIframe.src = '';
+    videoWrap.style.display = 'none';
+  }
 
-    function closeModal() {
-      overlay.classList.remove('open');
-      document.body.style.overflow = '';
+  document.getElementById('pm-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('pm-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('pm-video-iframe').src = '';
+  document.getElementById('pm-vid-tabs').innerHTML = '';
+}
+
+document.getElementById('pm-close').addEventListener('click', closeModal);
+document.getElementById('pm-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('pm-overlay')) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ════════════════════════════════════════════
+   FILTER TABS
+════════════════════════════════════════════ */
+let activeFilter = 'all';
+let searchQuery  = '';
+
+function applyFilters() {
+  const results = allProducts.filter(p => {
+    const matchesCat  = activeFilter === 'all' || p.cat === activeFilter;
+    const matchesSearch = !searchQuery ||
+      p.name.toLowerCase().includes(searchQuery) ||
+      (p.catLabel||'').toLowerCase().includes(searchQuery) ||
+      (p.desc||'').toLowerCase().includes(searchQuery) ||
+      (p.sku||'').toLowerCase().includes(searchQuery);
+    return matchesCat && matchesSearch;
+  });
+  renderCards(results);
+}
+
+document.querySelectorAll('.cat-tab-light').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.cat-tab-light').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeFilter = tab.dataset.filter;
+    applyFilters();
+  });
+});
+
+document.getElementById('shop-search').addEventListener('input', e => {
+  searchQuery = e.target.value.toLowerCase().trim();
+  applyFilters();
+});
+
+// Load products: try Supabase first, fall back to defaults
+async function loadShopProducts() {
+  try {
+    if (typeof getProducts === 'function') {
+      const dbProds = await getProducts();
+      if (dbProds && dbProds.length > 0) {
+        allProducts = dbProds.map(normalizeProduct);
+      }
     }
+  } catch(e) {
+    console.warn('[Shop] Supabase load failed, using defaults:', e.message);
+  }
+  applyFilters();
+}
 
-    // Inject Quick View button into every card image
-    document.querySelectorAll('.shop-card').forEach(card => {
-      const imgWrap = card.querySelector('.shop-card-img');
-      if (!imgWrap) return;
-      const btn = document.createElement('button');
-      btn.className = 'qv-btn';
-      btn.innerHTML = '<i class="fas fa-eye"></i> Quick View';
-      btn.addEventListener('click', e => { e.stopPropagation(); openModal(card); });
-      imgWrap.appendChild(btn);
-    });
-
-    closeBtn.addEventListener('click', closeModal);
-    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-  })();
+loadShopProducts();
 </script>
-</body></html>
+</body>
+</html>

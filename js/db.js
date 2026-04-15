@@ -117,3 +117,124 @@ async function deleteRecord(tableName, id) {
   const { error } = await dbReady().from(tableName).delete().eq('id', id);
   if (error) throw error;
 }
+
+/* ── File upload to Supabase Storage ────────────────────────── */
+async function uploadFile(bucket, filePath, file) {
+  const { error } = await dbReady().storage
+    .from(bucket)
+    .upload(filePath, file, { upsert: true });
+  if (error) throw error;
+  const { data } = dbReady().storage.from(bucket).getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+/* ── Products CRUD ───────────────────────────────────────────── */
+async function getProducts() {
+  const { data, error } = await dbReady()
+    .from('products')
+    .select('*')
+    .eq('is_published', true)
+    .order('sort_order', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+async function getAllProducts() {
+  const { data, error } = await dbReady()
+    .from('products')
+    .select('*')
+    .order('sort_order', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+async function upsertProduct(product) {
+  const { error } = await dbReady().from('products').upsert({
+    ...product,
+    updated_at: new Date().toISOString()
+  });
+  if (error) throw error;
+}
+
+async function upsertProducts(products) {
+  for (const p of products) {
+    await upsertProduct(p);
+  }
+}
+
+async function deleteProduct(id) {
+  const { error } = await dbReady().from('products').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/* ── Blog posts CRUD ─────────────────────────────────────────── */
+async function getBlogPosts() {
+  const { data, error } = await dbReady()
+    .from('blog_posts')
+    .select('id,title,slug,excerpt,cover_url,category,author,published_at,is_featured,is_published')
+    .eq('is_published', true)
+    .order('published_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+async function getAllBlogPosts() {
+  const { data, error } = await dbReady()
+    .from('blog_posts')
+    .select('id,title,slug,excerpt,cover_url,category,author,published_at,is_featured,is_published')
+    .order('published_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+async function getBlogPost(slug) {
+  const { data, error } = await dbReady()
+    .from('blog_posts')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_published', true)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function upsertBlogPost(post) {
+  const { data, error } = await dbReady()
+    .from('blog_posts')
+    .upsert({ ...post, updated_at: new Date().toISOString() })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function deleteBlogPost(id) {
+  const { error } = await dbReady().from('blog_posts').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/* ── Gallery items CRUD ──────────────────────────────────────── */
+async function getGalleryItems() {
+  const { data, error } = await dbReady()
+    .from('gallery_items')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+async function addGalleryItem(item) {
+  const { data, error } = await dbReady()
+    .from('gallery_items')
+    .insert(item)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function deleteGalleryItem(id) {
+  const { error } = await dbReady().from('gallery_items').delete().eq('id', id);
+  if (error) throw error;
+}

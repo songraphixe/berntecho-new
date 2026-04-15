@@ -119,6 +119,8 @@ const PANEL_TITLES = {
   about:       'About',
   services:    'Services',
   products:    'Products / Shop',
+  blog:        'Blog / Articles',
+  gallery:     'Gallery',
   training:    'Training Programs',
   faq:         'FAQ',
   contact:     'Contact Info',
@@ -145,15 +147,20 @@ async function attemptLogin() {
     loginScreen.style.display = 'none';
     app.classList.add('show');
     loginPass.value = '';
-    // Try to merge cloud content before loading fields
+    // Merge cloud content before loading fields (cache busted on publish)
     try {
       if (typeof loadContentFromCloud === 'function') {
         const cloud = await loadContentFromCloud();
-        if (cloud) localStorage.setItem('besits_content', JSON.stringify(cloud));
+        if (cloud) {
+          localStorage.setItem('besits_content', JSON.stringify(cloud));
+          localStorage.setItem('besits_content_ts', String(Date.now()));
+        }
       }
     } catch (_) {}
     loadAllFields();
     loadDashStats();
+    // Pre-load submissions so the panel is ready immediately
+    loadSubmissionsPanel();
   } else {
     loginError.classList.add('show');
     loginPass.select();
@@ -236,62 +243,200 @@ document.getElementById('add-service').addEventListener('click', () => {
   if (inputs.length) inputs[inputs.length - 1].focus();
 });
 
-// Products list
+// ── Products — Supabase-backed ──────────────────────────────────
+let adminProducts = []; // working copy
+
+const CAT_OPTS = [
+  { v:'cctv',   l:'CCTV Kits' },
+  { v:'fence',  l:'Electric Fence' },
+  { v:'gps',    l:'GPS Tracking' },
+  { v:'access', l:'Access Control' },
+  { v:'solar',  l:'Solar' },
+  { v:'smart',  l:'Smart Home' },
+  { v:'it',     l:'IT & Network' },
+];
+const BADGE_OPTS = ['','NEW','HOT','SALE'];
+
+function catLabel(cat) {
+  const opt = CAT_OPTS.find(o => o.v === cat);
+  return opt ? opt.l : cat;
+}
+
 function renderProductsList(products) {
+  adminProducts = products.map(p => ({ ...p })); // clone
   const container = document.getElementById('products-list');
   container.innerHTML = '';
-  products.forEach((p, i) => {
+
+  adminProducts.forEach((p, i) => {
+    const catSel = CAT_OPTS.map(o =>
+      `<option value="${o.v}" ${(p.cat||p.category)===o.v?'selected':''}>${o.l}</option>`
+    ).join('');
+    const badgeSel = BADGE_OPTS.map(b =>
+      `<option value="${b}" ${(p.badge||'')===b?'selected':''}>${b||'None'}</option>`
+    ).join('');
+
+    // Images thumbnails
+    const imgs = Array.isArray(p.images) ? p.images : [];
+    const thumbsHtml = imgs.map((url, ti) =>
+      `<div class="prod-img-thumb">
+        <img src="${esc(url)}" alt="" onerror="this.style.display='none'" />
+        <button class="thumb-del" data-prod="${i}" data-thumb="${ti}" title="Remove image"><i class="fas fa-xmark"></i></button>
+      </div>`
+    ).join('');
+
     const item = document.createElement('div');
     item.className = 'list-item';
+    item.dataset.prodIdx = i;
     item.innerHTML = `
       <div class="list-item-fields">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-          <input type="text" placeholder="Product name" value="${esc(p.name)}" data-prod-name="${i}" />
-          <input type="text" placeholder="Price (e.g. GHS 350)" value="${esc(p.price)}" data-prod-price="${i}" />
-          <select data-prod-cat="${i}" style="background:var(--glass);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:13.5px;color:var(--text);outline:none;font-family:inherit">
-            <option value="cctv"  ${p.category==='cctv'  ?'selected':''}>CCTV</option>
-            <option value="gps"   ${p.category==='gps'   ?'selected':''}>GPS</option>
-            <option value="fence" ${p.category==='fence' ?'selected':''}>Electric Fence</option>
-            <option value="solar" ${p.category==='solar' ?'selected':''}>Solar</option>
-            <option value="smart" ${p.category==='smart' ?'selected':''}>Smart Home</option>
-            <option value="it"    ${p.category==='it'    ?'selected':''}>IT</option>
-          </select>
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+          <input type="text" placeholder="Product name *" value="${esc(p.name||'')}" data-prod-name="${i}" />
+          <input type="text" placeholder="Price e.g. GHS 350" value="${esc(p.price||'')}" data-prod-price="${i}" />
+          <select data-prod-cat="${i}" style="background:var(--glass);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:13px;color:var(--text);outline:none;font-family:inherit">${catSel}</select>
+          <select data-prod-badge="${i}" style="background:var(--glass);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:13px;color:var(--text);outline:none;font-family:inherit">${badgeSel}</select>
         </div>
-        <textarea placeholder="Product description…" data-prod-desc="${i}">${esc(p.desc)}</textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <input type="text" placeholder="SKU (e.g. CCTV-4CAM)" value="${esc(p.sku||'')}" data-prod-sku="${i}" />
+          <input type="text" placeholder="ID (auto, or e.g. cctv-4cam)" value="${esc(p.id||'')}" data-prod-id="${i}" />
+        </div>
+        <textarea placeholder="Short description…" data-prod-desc="${i}" style="margin-bottom:8px">${esc(p.description||p.desc||'')}</textarea>
+        <textarea placeholder="Features (one per line)&#10;e.g. Night vision 30m&#10;Mobile app included" data-prod-feats="${i}" style="min-height:80px;margin-bottom:8px">${(Array.isArray(p.features)?p.features:[]).join('\n')}</textarea>
+
+        <div style="margin-bottom:8px">
+          <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em">Product Images</div>
+          <div class="prod-imgs" id="prod-imgs-${i}">${thumbsHtml}</div>
+          <button class="btn-add-item" data-upload-prod="${i}" style="margin-top:8px;font-size:12px;padding:6px 14px">
+            <i class="fas fa-upload"></i> Upload Image
+          </button>
+          <input type="file" accept="image/*" multiple data-upload-file="${i}" style="display:none" />
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em">Gumlet Video IDs <span style="font-weight:400;font-size:11px">(one per line, optional)</span></div>
+          <textarea placeholder="e.g. 69d657b279cd218090e1f7c3" data-prod-vids="${i}" style="min-height:60px;font-family:monospace;font-size:12px">${(Array.isArray(p.gumlet_ids)?p.gumlet_ids:[]).join('\n')}</textarea>
+        </div>
       </div>
-      <button class="btn-remove-item" data-remove-prod="${i}" title="Remove"><i class="fas fa-xmark"></i></button>`;
+      <button class="btn-remove-item" data-remove-prod="${i}" title="Remove product"><i class="fas fa-xmark"></i></button>`;
     container.appendChild(item);
   });
+
+  // Remove product
   container.querySelectorAll('[data-remove-prod]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const idx = +btn.dataset.removeProd;
-      const prods = readProductsList();
-      prods.splice(idx, 1);
-      renderProductsList(prods);
+      const p = adminProducts[idx];
+      if (!confirm(`Remove "${p.name || 'this product'}"?`)) return;
+      if (p.id && typeof deleteProduct === 'function') {
+        try { await deleteProduct(p.id); } catch(e) { console.warn(e); }
+      }
+      adminProducts.splice(idx, 1);
+      renderProductsList(adminProducts);
       updateDashStat();
+    });
+  });
+
+  // Remove image thumbnail
+  container.querySelectorAll('.thumb-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pi = +btn.dataset.prod, ti = +btn.dataset.thumb;
+      adminProducts[pi].images.splice(ti, 1);
+      renderProductsList(adminProducts);
+    });
+  });
+
+  // Upload image buttons
+  container.querySelectorAll('[data-upload-prod]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fi = container.querySelector(`[data-upload-file="${btn.dataset.uploadProd}"]`);
+      if (fi) fi.click();
+    });
+  });
+
+  container.querySelectorAll('[data-upload-file]').forEach(input => {
+    input.addEventListener('change', async () => {
+      const idx = +input.dataset.uploadFile;
+      const files = [...input.files];
+      if (!files.length) return;
+      const uploadBtn = container.querySelector(`[data-upload-prod="${idx}"]`);
+      if (uploadBtn) uploadBtn.disabled = true;
+      for (const file of files) {
+        try {
+          const path = `products/${Date.now()}-${file.name.replace(/\s+/g,'-')}`;
+          const url = await uploadFile('media', path, file);
+          if (!Array.isArray(adminProducts[idx].images)) adminProducts[idx].images = [];
+          adminProducts[idx].images.push(url);
+        } catch(e) {
+          showToast('Image upload failed: ' + e.message, false);
+        }
+      }
+      renderProductsList(adminProducts);
+      input.value = '';
     });
   });
 }
 
 function readProductsList() {
-  const names  = document.querySelectorAll('[data-prod-name]');
-  const prices = document.querySelectorAll('[data-prod-price]');
-  const cats   = document.querySelectorAll('[data-prod-cat]');
-  const descs  = document.querySelectorAll('[data-prod-desc]');
-  const arr = [];
-  names.forEach((el, i) => arr.push({
-    name: el.value, price: prices[i].value,
-    category: cats[i].value, desc: descs[i].value
-  }));
-  return arr;
+  const snap = [];
+  document.querySelectorAll('[data-prod-name]').forEach((el, i) => {
+    const featsRaw = (document.querySelectorAll('[data-prod-feats]')[i]?.value || '').split('\n').map(s=>s.trim()).filter(Boolean);
+    const vidsRaw  = (document.querySelectorAll('[data-prod-vids]')[i]?.value  || '').split('\n').map(s=>s.trim()).filter(Boolean);
+    const catEl    = document.querySelectorAll('[data-prod-cat]')[i];
+    const cat      = catEl ? catEl.value : 'cctv';
+    const idEl     = document.querySelectorAll('[data-prod-id]')[i];
+    const rawId    = (idEl ? idEl.value : '').trim();
+    snap.push({
+      id:          rawId || slugify(el.value) || `prod-${Date.now()}-${i}`,
+      name:        el.value,
+      price:       (document.querySelectorAll('[data-prod-price]')[i]?.value || ''),
+      cat:         cat,
+      cat_label:   catLabel(cat),
+      badge:       (document.querySelectorAll('[data-prod-badge]')[i]?.value || '') || null,
+      sku:         (document.querySelectorAll('[data-prod-sku]')[i]?.value   || ''),
+      description: (document.querySelectorAll('[data-prod-desc]')[i]?.value  || ''),
+      features:    featsRaw,
+      images:      Array.isArray(adminProducts[i]?.images) ? adminProducts[i].images : [],
+      gumlet_ids:  vidsRaw,
+      sort_order:  i,
+      is_published: true
+    });
+  });
+  return snap;
+}
+
+function slugify(str) {
+  return (str||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
+
+async function saveProducts() {
+  const prods = readProductsList();
+  if (typeof upsertProducts === 'function') {
+    await upsertProducts(prods);
+  }
+  return prods;
 }
 
 document.getElementById('add-product').addEventListener('click', () => {
   const prods = readProductsList();
-  prods.push({ name: '', price: '', category: 'cctv', desc: '' });
+  prods.push({ id:'', name:'', price:'', cat:'cctv', cat_label:'CCTV Kits', badge:'', sku:'', description:'', features:[], images:[], gumlet_ids:[] });
   renderProductsList(prods);
   const inputs = document.querySelectorAll('[data-prod-name]');
   if (inputs.length) inputs[inputs.length - 1].focus();
+});
+
+// Import default products from shop.html hardcoded list
+document.getElementById('btn-import-products').addEventListener('click', async () => {
+  if (typeof SHOP_PRODUCTS_DEFAULT === 'undefined') {
+    showToast('Default products not available.', false); return;
+  }
+  try {
+    await upsertProducts(SHOP_PRODUCTS_DEFAULT);
+    renderProductsList(SHOP_PRODUCTS_DEFAULT);
+    document.getElementById('products-import-card').style.display = 'none';
+    showToast('Default products imported!');
+    updateDashStat();
+  } catch(e) {
+    showToast('Import failed: ' + e.message, false);
+  }
 });
 
 // FAQ list
@@ -364,8 +509,8 @@ function loadAllFields() {
   // Services
   renderServicesList(c.services ?? DEFAULT_CONTENT.services);
 
-  // Products
-  renderProductsList(c.products ?? DEFAULT_CONTENT.products);
+  // Products — load from Supabase; fall back to site_content
+  loadAdminProducts();
 
   // Training
   const t = c.training ?? DEFAULT_CONTENT.training;
@@ -421,7 +566,6 @@ function collectContent() {
       vision:     g('about-vision')
     },
     services: readServicesList(),
-    products: readProductsList(),
     training: {
       t1: { duration: g('t1-duration'), fee: g('t1-fee'), desc: g('t1-desc') },
       t2: { duration: g('t2-duration'), fee: g('t2-fee'), desc: g('t2-desc') }
@@ -454,9 +598,14 @@ btnPublish.addEventListener('click', async () => {
   btnPublish.disabled = true;
 
   try {
-    if (typeof saveContentToCloud === 'function') {
-      await saveContentToCloud(data);
+    const saves = [
+      typeof saveContentToCloud === 'function' ? saveContentToCloud(data) : Promise.resolve()
+    ];
+    // Also save products to Supabase products table
+    if (typeof upsertProducts === 'function') {
+      saves.push(saveProducts().catch(e => console.warn('Products save:', e)));
     }
+    await Promise.all(saves);
     btnPublish.innerHTML = '<i class="fas fa-circle-check"></i> Published!';
     showToast('Changes saved and synced to cloud!');
   } catch (err) {
@@ -522,7 +671,7 @@ function updateDashStat() {
   const c = collectContent();
   const statProd = document.getElementById('stat-products');
   const statFaq  = document.getElementById('stat-faq');
-  if (statProd) statProd.textContent = c.products.length;
+  if (statProd) statProd.textContent = adminProducts.length || readProductsList().length;
   if (statFaq)  statFaq.textContent  = c.faq.length;
 }
 
@@ -550,16 +699,22 @@ async function loadDashStats() {
     ]);
     if (banner) banner.style.display = 'none';
     const newMsgs = contacts.filter(r => r.status === 'new').length;
-    const el = document.getElementById('stat-submissions');
-    if (el) el.textContent = contacts.length + trainings.length;
-    const elNl = document.getElementById('stat-newsletter');
-    if (elNl) elNl.textContent = newsletters.length;
+    const el    = document.getElementById('stat-submissions');
+    const elNl  = document.getElementById('stat-newsletter');
     const elNew = document.getElementById('stat-new-msgs');
-    if (elNew) elNew.textContent = newMsgs;
+    if (el)    el.textContent    = contacts.length + trainings.length;
+    if (elNl)  elNl.textContent  = newsletters.length;
+    if (elNew) elNew.textContent = newMsgs || '0';
   } catch (err) {
-    if (banner && err.message && err.message.includes('schema cache')) {
+    console.warn('[Admin] Stats load failed:', err.message);
+    // Show setup banner only for schema errors; for lock/network errors show dashes
+    if (banner && err.message && (err.message.includes('schema') || err.message.includes('relation'))) {
       banner.style.display = 'block';
     }
+    ['stat-submissions','stat-newsletter','stat-new-msgs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.textContent === '—') el.textContent = '?';
+    });
   }
 }
 
@@ -682,11 +837,407 @@ document.addEventListener('click', e => {
   loadSubmissionsPanel();
 });
 
-// Hook submissions/dashboard loading into existing panel navigation
+// Hook submissions/dashboard/blog/gallery loading into panel navigation
 document.querySelectorAll('[data-panel]').forEach(el => {
   el.addEventListener('click', () => {
     const id = el.dataset.panel;
     if (id === 'submissions') loadSubmissionsPanel();
     if (id === 'dashboard')   loadDashStats();
+    if (id === 'blog')        loadBlogList();
+    if (id === 'gallery')     loadGalleryPanel();
+    if (id === 'products')    loadAdminProducts();
   });
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   PRODUCTS — Supabase-backed loading
+═══════════════════════════════════════════════════════════════ */
+async function loadAdminProducts() {
+  const importCard = document.getElementById('products-import-card');
+  try {
+    if (typeof getAllProducts === 'function') {
+      const prods = await getAllProducts();
+      if (prods.length === 0) {
+        if (importCard) importCard.style.display = '';
+        // Show empty list so user can add products manually too
+        renderProductsList([]);
+      } else {
+        if (importCard) importCard.style.display = 'none';
+        renderProductsList(prods);
+      }
+    } else {
+      // DB not available — use site_content fallback
+      const c = getContent();
+      renderProductsList(c.products ?? DEFAULT_CONTENT.products);
+    }
+  } catch (e) {
+    // Table may not exist yet
+    const c = getContent();
+    renderProductsList(c.products ?? DEFAULT_CONTENT.products);
+    if (importCard) importCard.style.display = '';
+  }
+  updateDashStat();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BLOG MANAGEMENT
+═══════════════════════════════════════════════════════════════ */
+let quill = null;
+let editingPostId = null;
+
+function initQuill() {
+  if (quill) return;
+  try {
+    quill = new Quill('#blog-body-editor', {
+      theme: 'snow',
+      placeholder: 'Write your article here…',
+      modules: {
+        toolbar: [
+          [{ header: [2, 3, false] }],
+          ['bold', 'italic', 'underline'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          ['link', 'image'],
+          ['blockquote'],
+          ['clean']
+        ]
+      }
+    });
+  } catch(e) {
+    console.warn('Quill not loaded yet:', e.message);
+  }
+}
+
+const CAT_LABELS_BLOG = {
+  cctv:'CCTV', fence:'Electric Fencing', gps:'GPS Tracking',
+  smart:'Smart Homes', solar:'Solar', it:'IT Services',
+  training:'Training', general:'General'
+};
+
+async function loadBlogList() {
+  const listEl   = document.getElementById('blog-posts-list');
+  const countEl  = document.getElementById('blog-post-count');
+  if (!listEl) return;
+
+  listEl.innerHTML = '<p style="color:rgba(255,255,255,0.3);padding:16px 0">Loading…</p>';
+  try {
+    const posts = typeof getAllBlogPosts === 'function' ? await getAllBlogPosts() : [];
+    if (countEl) countEl.textContent = posts.length + ' article' + (posts.length !== 1 ? 's' : '');
+
+    if (!posts.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:48px 0;color:rgba(255,255,255,0.25)">
+        <i class="fas fa-newspaper" style="font-size:36px;display:block;margin-bottom:12px"></i>
+        No articles yet. Click <strong style="color:rgba(255,255,255,0.5)">New Article</strong> to write your first post.
+      </div>`;
+      return;
+    }
+
+    listEl.innerHTML = posts.map(p => `
+      <div class="blog-post-item" data-edit-post="${p.id}">
+        ${p.cover_url ? `<img class="bpi-cover" src="${esc(p.cover_url)}" alt="" onerror="this.style.display='none'" />` : `<div class="bpi-cover" style="background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center"><i class="fas fa-image" style="color:rgba(255,255,255,0.2)"></i></div>`}
+        <div style="flex:1;min-width:0">
+          <div class="bpi-title">
+            ${esc(p.title)}
+            ${!p.is_published ? '<span class="bpi-draft">DRAFT</span>' : ''}
+            ${p.is_featured   ? '<span class="bpi-feat"><i class="fas fa-star" style="font-size:9px"></i> Featured</span>' : ''}
+          </div>
+          <div class="bpi-meta">
+            <span><i class="fas fa-tag" style="color:#D05215;margin-right:4px"></i>${CAT_LABELS_BLOG[p.category] || p.category}</span>
+            &nbsp;·&nbsp;
+            <span><i class="far fa-calendar" style="color:#D05215;margin-right:4px"></i>${p.published_at || '—'}</span>
+            &nbsp;·&nbsp;
+            <span>${esc(p.author)}</span>
+          </div>
+        </div>
+        <i class="fas fa-chevron-right" style="color:rgba(255,255,255,0.2);flex-shrink:0"></i>
+      </div>`).join('');
+
+    listEl.querySelectorAll('[data-edit-post]').forEach(el => {
+      el.addEventListener('click', () => openBlogEditor(el.dataset.editPost, posts));
+    });
+  } catch(e) {
+    listEl.innerHTML = `<p style="color:#ef4444;padding:16px 0">Error loading articles: ${e.message}</p>`;
+  }
+}
+
+function openBlogEditor(postId, posts) {
+  // Switch to editor view
+  document.getElementById('blog-list-view').style.display = 'none';
+  document.getElementById('blog-editor-view').style.display = '';
+  initQuill();
+
+  const post = posts ? posts.find(p => p.id === postId) : null;
+  editingPostId = postId || null;
+
+  if (post) {
+    document.getElementById('editor-heading').textContent = 'Edit: ' + post.title;
+    document.getElementById('blog-title').value       = post.title || '';
+    document.getElementById('blog-slug').value        = post.slug  || '';
+    document.getElementById('blog-category').value    = post.category || 'general';
+    document.getElementById('blog-author').value      = post.author || 'BESITS Team';
+    document.getElementById('blog-date').value        = post.published_at || '';
+    document.getElementById('blog-featured').checked  = !!post.is_featured;
+    document.getElementById('blog-published').checked  = !!post.is_published;
+    document.getElementById('blog-excerpt').value     = post.excerpt || '';
+    document.getElementById('blog-cover-url').value   = post.cover_url || '';
+    updateBlogCoverPreview(post.cover_url || '');
+    // Load body HTML (requires full post data — fetch if needed)
+    loadBlogPostBody(postId);
+    document.getElementById('btn-delete-article').style.display = '';
+  } else {
+    document.getElementById('editor-heading').textContent = 'New Article';
+    document.getElementById('blog-title').value       = '';
+    document.getElementById('blog-slug').value        = '';
+    document.getElementById('blog-category').value    = 'general';
+    document.getElementById('blog-author').value      = 'BESITS Team';
+    document.getElementById('blog-date').value        = new Date().toISOString().slice(0,10);
+    document.getElementById('blog-featured').checked  = false;
+    document.getElementById('blog-published').checked  = true;
+    document.getElementById('blog-excerpt').value     = '';
+    document.getElementById('blog-cover-url').value   = '';
+    updateBlogCoverPreview('');
+    if (quill) quill.setContents([]);
+    document.getElementById('btn-delete-article').style.display = 'none';
+  }
+}
+
+async function loadBlogPostBody(postId) {
+  try {
+    const slug = document.getElementById('blog-slug').value;
+    if (!slug) { if (quill) quill.setContents([]); return; }
+    // We need the full post with body — getBlogPost requires slug
+    const post = typeof getBlogPost === 'function' ? await getBlogPost(slug) : null;
+    if (post && quill) {
+      quill.clipboard.dangerouslyPasteHTML(post.body_html || '');
+    }
+  } catch(e) { console.warn('Body load:', e); }
+}
+
+function updateBlogCoverPreview(url) {
+  const wrap = document.getElementById('blog-cover-preview');
+  const img  = document.getElementById('blog-cover-img');
+  if (url) {
+    img.src = url;
+    wrap.style.display = '';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+// Auto-generate slug from title
+document.getElementById('blog-title').addEventListener('input', function() {
+  const slugEl = document.getElementById('blog-slug');
+  if (!editingPostId) { // Only auto-fill for new posts
+    slugEl.value = slugify(this.value);
+  }
+});
+
+// Cover URL paste
+document.getElementById('blog-cover-url').addEventListener('input', function() {
+  updateBlogCoverPreview(this.value.trim());
+});
+
+// Cover upload
+document.getElementById('btn-blog-cover-upload').addEventListener('click', () => {
+  document.getElementById('blog-cover-file').click();
+});
+document.getElementById('blog-cover-file').addEventListener('change', async function() {
+  const file = this.files[0];
+  if (!file) return;
+  const btn = document.getElementById('btn-blog-cover-upload');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading…';
+  btn.disabled = true;
+  try {
+    const path = `blog/${Date.now()}-${file.name.replace(/\s+/g,'-')}`;
+    const url = await uploadFile('media', path, file);
+    document.getElementById('blog-cover-url').value = url;
+    updateBlogCoverPreview(url);
+    showToast('Cover image uploaded!');
+  } catch(e) {
+    showToast('Upload failed: ' + e.message, false);
+  }
+  btn.innerHTML = '<i class="fas fa-upload"></i> Upload Photo';
+  btn.disabled = false;
+  this.value = '';
+});
+
+document.getElementById('btn-blog-cover-remove').addEventListener('click', () => {
+  document.getElementById('blog-cover-url').value = '';
+  updateBlogCoverPreview('');
+});
+
+// Back to list
+document.getElementById('btn-blog-back').addEventListener('click', () => {
+  document.getElementById('blog-editor-view').style.display = 'none';
+  document.getElementById('blog-list-view').style.display   = '';
+  editingPostId = null;
+  loadBlogList();
+});
+
+// New article
+document.getElementById('btn-new-article').addEventListener('click', () => {
+  openBlogEditor(null, null);
+});
+
+// Save article
+document.getElementById('btn-save-article').addEventListener('click', async () => {
+  const title = document.getElementById('blog-title').value.trim();
+  const slug  = document.getElementById('blog-slug').value.trim();
+  if (!title || !slug) { showToast('Title and slug are required.', false); return; }
+
+  const btn = document.getElementById('btn-save-article');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+  btn.disabled = true;
+
+  try {
+    const bodyHtml = quill ? quill.root.innerHTML : '';
+    const post = {
+      title,
+      slug,
+      excerpt:      document.getElementById('blog-excerpt').value.trim(),
+      body_html:    bodyHtml === '<p><br></p>' ? '' : bodyHtml,
+      cover_url:    document.getElementById('blog-cover-url').value.trim(),
+      category:     document.getElementById('blog-category').value,
+      author:       document.getElementById('blog-author').value.trim() || 'BESITS Team',
+      published_at: document.getElementById('blog-date').value || new Date().toISOString().slice(0,10),
+      is_featured:  document.getElementById('blog-featured').checked,
+      is_published: document.getElementById('blog-published').checked,
+    };
+    if (editingPostId) post.id = editingPostId;
+
+    await upsertBlogPost(post);
+    showToast(editingPostId ? 'Article updated!' : 'Article published!');
+    document.getElementById('btn-blog-back').click();
+  } catch(e) {
+    showToast('Save failed: ' + e.message, false);
+  }
+  btn.innerHTML = '<i class="fas fa-save"></i> Save Article';
+  btn.disabled = false;
+});
+
+// Delete article
+document.getElementById('btn-delete-article').addEventListener('click', async () => {
+  if (!editingPostId) return;
+  if (!confirm('Permanently delete this article? This cannot be undone.')) return;
+  try {
+    await deleteBlogPost(editingPostId);
+    showToast('Article deleted.');
+    document.getElementById('btn-blog-back').click();
+  } catch(e) {
+    showToast('Delete failed: ' + e.message, false);
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   GALLERY MANAGEMENT
+═══════════════════════════════════════════════════════════════ */
+async function loadGalleryPanel() {
+  const grid    = document.getElementById('gallery-items-grid');
+  const countEl = document.getElementById('gallery-count');
+  if (!grid) return;
+  grid.innerHTML = '<p style="color:rgba(255,255,255,0.3);font-size:13px;grid-column:1/-1">Loading…</p>';
+
+  try {
+    const items = typeof getGalleryItems === 'function' ? await getGalleryItems() : [];
+    if (countEl) countEl.textContent = items.length + ' item' + (items.length !== 1 ? 's' : '');
+
+    if (!items.length) {
+      grid.innerHTML = `<p style="color:rgba(255,255,255,0.25);font-size:13px;grid-column:1/-1;text-align:center;padding:32px 0">No gallery items yet. Upload photos above to get started.</p>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(item => {
+      if (item.type === 'video') {
+        return `<div class="gallery-admin-item" style="background:#0a0a0a">
+          <div class="gai-vid-icon"><i class="fas fa-play-circle"></i></div>
+          <div class="gai-cat">${item.category || 'video'}</div>
+          <button class="gai-del" onclick="deleteGalleryItemAdmin('${item.id}')" title="Remove"><i class="fas fa-xmark"></i></button>
+        </div>`;
+      }
+      return `<div class="gallery-admin-item">
+        <img src="${esc(item.url)}" alt="${esc(item.alt||'')}" loading="lazy" onerror="this.parentElement.style.background='rgba(255,255,255,0.05)'" />
+        <div class="gai-cat">${item.category || ''}</div>
+        <button class="gai-del" onclick="deleteGalleryItemAdmin('${item.id}')" title="Remove"><i class="fas fa-xmark"></i></button>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    grid.innerHTML = `<p style="color:#ef4444;font-size:13px;grid-column:1/-1">Error: ${e.message}</p>`;
+  }
+}
+
+async function deleteGalleryItemAdmin(id) {
+  if (!confirm('Remove this item from the gallery?')) return;
+  try {
+    await deleteGalleryItem(id);
+    loadGalleryPanel();
+    showToast('Gallery item removed.');
+  } catch(e) {
+    showToast('Delete failed: ' + e.message, false);
+  }
+}
+
+// Upload photos
+document.getElementById('btn-gallery-upload').addEventListener('click', () => {
+  document.getElementById('gallery-file-input').click();
+});
+
+document.getElementById('gallery-file-input').addEventListener('change', async function() {
+  const files = [...this.files];
+  if (!files.length) return;
+  const cat    = document.getElementById('gallery-upload-cat').value;
+  const status = document.getElementById('gallery-upload-status');
+  const btn    = document.getElementById('btn-gallery-upload');
+  status.style.display = '';
+  btn.disabled = true;
+  let done = 0;
+
+  for (const file of files) {
+    status.textContent = `Uploading ${++done} of ${files.length}…`;
+    try {
+      const path = `gallery/${Date.now()}-${file.name.replace(/\s+/g,'-')}`;
+      const url  = await uploadFile('media', path, file);
+      await addGalleryItem({ type: 'image', url, alt: file.name, category: cat, sort_order: 0 });
+    } catch(e) {
+      showToast('Upload failed: ' + e.message, false);
+    }
+  }
+
+  status.style.display = 'none';
+  btn.disabled = false;
+  this.value = '';
+  loadGalleryPanel();
+  showToast(`${done} photo${done > 1 ? 's' : ''} uploaded!`);
+});
+
+// Add video
+document.getElementById('btn-add-gallery-video').addEventListener('click', async () => {
+  const gid = document.getElementById('gallery-video-id').value.trim();
+  const cat = document.getElementById('gallery-video-cat').value;
+  if (!gid) { showToast('Please enter a Gumlet video ID.', false); return; }
+  try {
+    await addGalleryItem({ type: 'video', gumlet_id: gid, category: cat, sort_order: 0 });
+    document.getElementById('gallery-video-id').value = '';
+    loadGalleryPanel();
+    showToast('Video added to gallery!');
+  } catch(e) {
+    showToast('Failed: ' + e.message, false);
+  }
+});
+
+/* ── Auto-draft: save to localStorage on any field change ─────── */
+(function initAutoDraft() {
+  let draftTimer = null;
+  document.getElementById('app').addEventListener('input', () => {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      try {
+        saveContent(collectContent());
+      } catch (_) {}
+    }, 800);
+  });
+})();
+
+/* ── Invalidate content cache on publish so next page load re-fetches ─ */
+const _origPublish = btnPublish.onclick;
+btnPublish.addEventListener('click', () => {
+  localStorage.removeItem('besits_content_ts');
 });

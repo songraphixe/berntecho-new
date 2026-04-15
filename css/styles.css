@@ -17,13 +17,13 @@
   --glass-3:    rgba(255,255,255,0.08);
   --glass-4:    rgba(255,255,255,0.12);
 
-  /* Brand */
-  --orange:     #E8591A;
-  --orange-2:   #F97316;
-  --orange-3:   #FF6B2B;
-  --gold:       #F5C832;
-  --orange-glow:rgba(232,89,26,0.20);
-  --orange-glow-2:rgba(232,89,26,0.40);
+  /* Brand — muted, professional palette */
+  --orange:     #D05215;
+  --orange-2:   #E06222;
+  --orange-3:   #BC430E;
+  --gold:       #D4A82A;
+  --orange-glow:rgba(208,82,21,0.18);
+  --orange-glow-2:rgba(208,82,21,0.32);
 
   /* Text */
   --text:       rgba(255,255,255,0.95);
@@ -35,7 +35,7 @@
   --border:     rgba(255,255,255,0.07);
   --border-2:   rgba(255,255,255,0.12);
   --border-3:   rgba(255,255,255,0.18);
-  --border-orange: rgba(232,89,26,0.35);
+  --border-orange: rgba(208,82,21,0.30);
 
   /* Radii */
   --r-sm:   8px;
@@ -61,6 +61,269 @@
   --section:  110px;
   --max-w:    1200px;
   --nav-h:    76px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   LIGHT MODE — overrides design tokens when .light-mode on <html>
+   ════════════════════════════════════════════════════════════════ */
+html.light-mode {
+  --bg:         #f8f7f5;
+  --bg-1:       #ffffff;
+  --bg-2:       #f0eeeb;
+  --bg-3:       #e8e5e0;
+
+  --glass-1:    rgba(0,0,0,0.02);
+  --glass-2:    rgba(0,0,0,0.04);
+  --glass-3:    rgba(0,0,0,0.07);
+  --glass-4:    rgba(0,0,0,0.10);
+
+  --orange:     #D05215;
+  --orange-2:   #E06222;
+  --orange-3:   #BC430E;
+  --orange-glow:rgba(208,82,21,0.15);
+  --orange-glow-2:rgba(208,82,21,0.28);
+
+  --text:       rgba(0,0,0,0.88);
+  --text-2:     rgba(0,0,0,0.62);
+  --text-3:     rgba(0,0,0,0.40);
+  --text-4:     rgba(0,0,0,0.22);
+
+  --border:     rgba(0,0,0,0.08);
+  --border-2:   rgba(0,0,0,0.12);
+  --border-3:   rgba(0,0,0,0.18);
+  --border-orange: rgba(208,82,21,0.28);
+}
+
+/* ── RULE: Sections with permanently dark backgrounds must
+   re-scope their CSS variables to white-on-dark values.
+   This prevents light-mode's dark --text from rendering
+   black text on a dark background in any of these sections. ── */
+html.light-mode .page-hero,
+html.light-mode .page-hero-img,
+html.light-mode .hero,
+html.light-mode .section-video-wrap,
+html.light-mode .section-img-bg,
+html.light-mode .cta-band,
+html.light-mode .footer {
+  --text:    rgba(255,255,255,0.95);
+  --text-2:  rgba(255,255,255,0.65);
+  --text-3:  rgba(255,255,255,0.38);
+  --text-4:  rgba(255,255,255,0.18);
+  --glass-1: rgba(255,255,255,0.03);
+  --glass-2: rgba(255,255,255,0.05);
+  --glass-3: rgba(255,255,255,0.08);
+  --glass-4: rgba(255,255,255,0.12);
+  --border:  rgba(255,255,255,0.07);
+  --border-2:rgba(255,255,255,0.12);
+  --border-3:rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.95);
+}
+
+/* Specific overrides that can't be handled by variables alone */
+html.light-mode body { background: var(--bg); color: var(--text); }
+
+html.light-mode .top-bar {
+  background: #fff;
+  border-bottom-color: rgba(0,0,0,0.07);
+}
+html.light-mode .top-bar-item a { color: rgba(0,0,0,0.45); }
+html.light-mode .top-bar-right { color: var(--orange); }
+
+html.light-mode .navbar {
+  background: rgba(248,247,245,0.92);
+  border-bottom-color: rgba(0,0,0,0.08);
+}
+html.light-mode .navbar.scrolled {
+  background: rgba(248,247,245,0.97);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+html.light-mode .nav-link { color: rgba(0,0,0,0.62); }
+html.light-mode .nav-link:hover { color: rgba(0,0,0,0.88); background: rgba(0,0,0,0.05); }
+html.light-mode .nav-link.active { color: var(--orange); background: rgba(208,82,21,0.08); }
+
+html.light-mode .hamburger span { background: rgba(0,0,0,0.7); }
+
+html.light-mode .mobile-nav {
+  background: #fff;
+  border-right-color: rgba(0,0,0,0.08);
+}
+html.light-mode .mobile-nav .nav-link { color: rgba(0,0,0,0.7); border-bottom-color: rgba(0,0,0,0.07); }
+
+/* Homepage hero kept fully dark (is-home body class) */
+html.light-mode .hero { background: #1a1814; }
+html.light-mode .hero-grid { opacity: 0.04; }
+html.light-mode .glow-orb { opacity: 0.35; }
+
+/* Content sections — go light */
+html.light-mode .section-darker { background: #f0eeeb; }
+html.light-mode .section-dark   { background: #f8f7f5; }
+
+/* section-video-wrap and section-img-bg always stay dark */
+html.light-mode .section-video-wrap { background: #070707; }
+
+/* Page heroes — dark bg (image overlay) */
+html.light-mode .page-hero { background: #1a1814; }
+
+/* s-tag inside light-background sections gets muted orange */
+html.light-mode .section-darker .s-tag,
+html.light-mode .section-dark .s-tag,
+html.light-mode body > section:not(.section-video-wrap):not(.section-img-bg) .s-tag {
+  background: rgba(208,82,21,0.09);
+  border-color: rgba(208,82,21,0.2);
+  color: var(--orange);
+}
+html.light-mode .s-title span { -webkit-text-fill-color: var(--orange); }
+
+/* Cards */
+html.light-mode .shop-card,
+html.light-mode .svc-card,
+html.light-mode .blog-card,
+html.light-mode .faq-item,
+html.light-mode .testimonial-card,
+html.light-mode .blog-feat-body {
+  background: #fff;
+  border-color: rgba(0,0,0,0.08);
+  color: rgba(0,0,0,0.88);
+  --text:   rgba(0,0,0,0.88);
+  --text-2: rgba(0,0,0,0.62);
+  --text-3: rgba(0,0,0,0.40);
+}
+html.light-mode .shop-card:hover,
+html.light-mode .svc-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.10); }
+html.light-mode .blog-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.10) !important; }
+
+/* Training prog-cards inside dark video section */
+html.light-mode .section-video-wrap .prog-card {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.12);
+}
+html.light-mode .section-video-wrap .prog-head {
+  background: rgba(255,255,255,0.06);
+  border-bottom-color: rgba(255,255,255,0.10);
+}
+html.light-mode .section-video-wrap .prog-meta-item {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.10);
+}
+
+/* Cards inside permanently-dark sections must stay dark-styled */
+html.light-mode .section-video-wrap .cc-card,
+html.light-mode .section-video-wrap .val-card,
+html.light-mode .section-img-bg .cc-card,
+html.light-mode .section-img-bg .val-card {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.10);
+  color: rgba(255,255,255,0.88);
+  --text:   rgba(255,255,255,0.95);
+  --text-2: rgba(255,255,255,0.65);
+  --text-3: rgba(255,255,255,0.38);
+}
+
+/* Stats strip labels — bump contrast in light mode */
+html.light-mode .stat-lbl,
+html.light-mode .hero-stat-label { color: rgba(0,0,0,0.58); }
+
+/* Lighter card shadows in light mode */
+html.light-mode .svc-card  { box-shadow: 0 2px 14px rgba(0,0,0,0.06); }
+html.light-mode .shop-card { box-shadow: 0 2px 14px rgba(0,0,0,0.06); }
+html.light-mode .faq-item  { box-shadow: none; }
+html.light-mode .svc-card:hover  { box-shadow: 0 8px 28px rgba(0,0,0,0.10); }
+html.light-mode .shop-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.10); }
+html.light-mode .cc-card,
+html.light-mode .why-card,
+html.light-mode .val-card,
+html.light-mode .stat-card { box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+
+/* Gallery items — light placeholder bg */
+html.light-mode .gallery-item { background: #e8e5e0; }
+html.light-mode .vid-card { background: #dedad4; border-color: rgba(0,0,0,0.10); }
+
+/* Footer — always dark */
+html.light-mode .footer {
+  background: #1a1814;
+  border-top-color: rgba(0,0,0,0.12);
+}
+html.light-mode .footer h5,
+html.light-mode .footer-desc,
+html.light-mode .footer-links a,
+html.light-mode .footer-ci span,
+html.light-mode .footer-ci a { color: rgba(255,255,255,0.6); }
+html.light-mode .footer-links a:hover { color: #fff; }
+html.light-mode .footer-bottom { background: rgba(0,0,0,0.3); color: rgba(255,255,255,0.35); }
+
+/* CTA band — always orange */
+html.light-mode .cta-band { background: var(--orange); }
+
+/* Form inputs */
+html.light-mode input,
+html.light-mode textarea,
+html.light-mode select {
+  background: #fff;
+  border-color: rgba(0,0,0,0.15);
+  color: #111;
+}
+html.light-mode input::placeholder,
+html.light-mode textarea::placeholder { color: rgba(0,0,0,0.35); }
+
+/* Contact/FAQ/Services cards that use glass backgrounds */
+html.light-mode .cc-card,
+html.light-mode .why-card,
+html.light-mode .val-card,
+html.light-mode .stat-card {
+  background: #fff;
+  border-color: rgba(0,0,0,0.08);
+  color: rgba(0,0,0,0.88);
+}
+
+/* Breadcrumb inside dark page heroes */
+html.light-mode .page-hero .breadcrumb a,
+html.light-mode .page-hero .breadcrumb span { color: rgba(255,255,255,0.55); }
+html.light-mode .page-hero .breadcrumb i   { color: rgba(255,255,255,0.30); }
+
+/* Scroll progress bar */
+html.light-mode #scroll-progress { background: var(--orange); }
+
+/* ── Article pages — light mode text fixes ──────────────────────── */
+html.light-mode .article-body {
+  color: rgba(0,0,0,0.75);
+}
+html.light-mode .article-body h2 { color: rgba(0,0,0,0.90); }
+html.light-mode .article-body h3 { color: rgba(0,0,0,0.85); }
+html.light-mode .article-body strong { color: rgba(0,0,0,0.90); }
+html.light-mode .article-meta { color: rgba(0,0,0,0.45); }
+html.light-mode .highlight-box {
+  background: rgba(208,82,21,0.07);
+  border-left-color: var(--orange);
+}
+html.light-mode .highlight-box p { color: rgba(0,0,0,0.72); }
+html.light-mode hr.article-divider { border-top-color: rgba(0,0,0,0.10); }
+html.light-mode .article-cta {
+  background: rgba(208,82,21,0.06);
+  border-color: rgba(208,82,21,0.20);
+}
+html.light-mode .article-cta h3 { color: rgba(0,0,0,0.88); }
+html.light-mode .article-cta p  { color: rgba(0,0,0,0.55); }
+
+/* Theme toggle button */
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--glass-2);
+  border: 1px solid var(--border-2);
+  color: var(--text-2);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.theme-toggle:hover {
+  background: var(--glass-3);
+  color: var(--text);
+  border-color: var(--border-3);
 }
 
 /* ── Reset ──────────────────────────────────────────────────────── */
@@ -152,8 +415,8 @@ button { cursor:pointer; border:none; background:none; }
 .top-bar-item i { color:var(--orange); font-size:11px; }
 .top-bar-item a { color:var(--text-3); transition:color var(--t); }
 .top-bar-item a:hover { color:var(--orange); }
-.top-bar-right { font-style:italic; color:var(--text-4); }
-.top-bar-right span { color:var(--gold); }
+.top-bar-right { font-style:italic; color:var(--orange); }
+.top-bar-right span { color:var(--orange); }
 
 /* ── NAVBAR ─────────────────────────────────────────────────────── */
 .navbar {
@@ -178,7 +441,7 @@ button { cursor:pointer; border:none; background:none; }
   letter-spacing: 0.01em;
 }
 .nav-link:hover { color:var(--text); background:var(--glass-2); }
-.nav-link.active { color:var(--orange); background:rgba(232,89,26,0.1); }
+.nav-link.active { color:var(--orange); background:rgba(208,82,21,0.1); }
 .navbar-cta { margin-left:8px; }
 
 /* Glass CTA button */
@@ -257,18 +520,28 @@ button { cursor:pointer; border:none; background:none; }
   background: transparent; color:var(--orange);
   border: 1px solid var(--border-orange);
 }
-.btn-outline-orange:hover { background:rgba(232,89,26,0.1); border-color:var(--orange); }
+.btn-outline-orange:hover { background:rgba(208,82,21,0.1); border-color:var(--orange); }
 
 .btn-sm { padding:10px 20px; font-size:13px; }
 .btn-block { width:100%; justify-content:center; }
+
+/* WhatsApp button */
+.btn-wa {
+  background: #25D366; color: #fff;
+  border: 1px solid #25D366;
+}
+.btn-wa:hover { background: #1ebe5d; box-shadow: 0 4px 16px rgba(37,211,102,0.35); }
+
+/* Service card button pair */
+.svc-btns { display:flex; gap:10px; flex-wrap:wrap; }
 
 .btn-group { display:flex; gap:14px; flex-wrap:wrap; }
 
 /* Section tag pill */
 .s-tag {
   display: inline-flex; align-items:center; gap:7px;
-  background: rgba(232,89,26,0.1);
-  border: 1px solid rgba(232,89,26,0.25);
+  background: rgba(208,82,21,0.1);
+  border: 1px solid rgba(208,82,21,0.25);
   color: var(--orange);
   font-size: 11px; font-weight:700; letter-spacing:0.13em;
   text-transform: uppercase;
@@ -309,7 +582,7 @@ button { cursor:pointer; border:none; background:none; }
 .page-hero::before {
   content:''; position:absolute;
   width:600px; height:600px; border-radius:50%;
-  background: radial-gradient(circle, rgba(232,89,26,0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(208,82,21,0.12) 0%, transparent 70%);
   top:-200px; right:-100px; pointer-events:none;
 }
 .page-hero::after {
@@ -369,7 +642,7 @@ button { cursor:pointer; border:none; background:none; }
 }
 .glow-orb-1 {
   width: 600px; height: 600px;
-  background: radial-gradient(circle, rgba(232,89,26,0.25) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(208,82,21,0.25) 0%, transparent 70%);
   bottom: -100px; left: 50%; transform:translateX(-50%);
   animation-duration: 12s;
 }
@@ -381,7 +654,7 @@ button { cursor:pointer; border:none; background:none; }
 }
 .glow-orb-3 {
   width: 300px; height: 300px;
-  background: radial-gradient(circle, rgba(232,89,26,0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(208,82,21,0.15) 0%, transparent 70%);
   top: 20%; left: 5%;
   animation-duration: 14s; animation-delay:-7s;
 }
@@ -482,7 +755,7 @@ button { cursor:pointer; border:none; background:none; }
 .hero-card:hover { border-color:var(--border-orange); transform:translateX(-6px); }
 .hero-card-icon {
   width:44px; height:44px; border-radius:var(--r-sm);
-  background:rgba(232,89,26,0.15); border:1px solid var(--border-orange);
+  background:rgba(208,82,21,0.15); border:1px solid var(--border-orange);
   display:flex; align-items:center; justify-content:center;
   font-size:18px; color:var(--orange); flex-shrink:0;
 }
@@ -532,7 +805,7 @@ button { cursor:pointer; border:none; background:none; }
   background: linear-gradient(135deg, #0d0800 0%, #1c1208 100%);
   border:1px solid var(--border-2);
   display:flex; align-items:center; justify-content:center;
-  font-size:80px; color:rgba(232,89,26,0.3);
+  font-size:80px; color:rgba(208,82,21,0.3);
 }
 .about-badge {
   position:absolute; bottom:28px; left:-24px;
@@ -580,14 +853,15 @@ button { cursor:pointer; border:none; background:none; }
 }
 .svc-card::before {
   content:''; position:absolute; inset:0;
-  background:linear-gradient(135deg, rgba(232,89,26,0.06) 0%, transparent 60%);
+  background:linear-gradient(135deg, rgba(208,82,21,0.06) 0%, transparent 60%);
   opacity:0; transition:opacity var(--t-md);
+  pointer-events: none;
 }
-.svc-card:hover { border-color:var(--border-orange); box-shadow:0 0 40px rgba(232,89,26,0.1); }
+.svc-card:hover { border-color:var(--border-orange); box-shadow:0 0 40px rgba(208,82,21,0.1); }
 .svc-card:hover::before { opacity:1; }
 .svc-icon {
   width:52px; height:52px; border-radius:var(--r-sm);
-  background:rgba(232,89,26,0.1); border:1px solid var(--border-orange);
+  background:rgba(208,82,21,0.1); border:1px solid var(--border-orange);
   display:flex; align-items:center; justify-content:center;
   font-size:20px; color:var(--orange); margin-bottom:20px;
   transition:all var(--t-md);
@@ -609,7 +883,7 @@ button { cursor:pointer; border:none; background:none; }
   background:linear-gradient(135deg,#111 0%,#1a1a1a 100%);
   border:1px solid var(--border-2);
   display:flex; align-items:center; justify-content:center;
-  font-size:80px; color:rgba(232,89,26,0.3);
+  font-size:80px; color:rgba(208,82,21,0.3);
 }
 
 /* ── PRODUCT CARDS (shop preview) ──────────────────────────────── */
@@ -817,7 +1091,7 @@ button { cursor:pointer; border:none; background:none; }
   transition:all var(--t-md); cursor:default;
 }
 .contact-card:hover { border-color:var(--border-orange); transform:translateY(-4px); }
-.cc-icon { width:58px; height:58px; border-radius:var(--r-full); background:rgba(232,89,26,0.1); border:1px solid var(--border-orange); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--orange); margin:0 auto 16px; }
+.cc-icon { width:58px; height:58px; border-radius:var(--r-full); background:rgba(208,82,21,0.1); border:1px solid var(--border-orange); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--orange); margin:0 auto 16px; }
 .contact-card h3 { font-size:15.5px; font-weight:700; color:var(--text); margin-bottom:8px; font-family:var(--font-head); }
 .contact-card p { font-size:14px; color:var(--text-2); line-height:1.7; }
 .contact-card a:hover { color:var(--orange); }
@@ -853,14 +1127,14 @@ button { cursor:pointer; border:none; background:none; }
 .values-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
 .val-card { text-align:center; padding:28px 20px; background:var(--glass-1); border:1px solid var(--border); border-radius:var(--r-md); transition:all var(--t-md); }
 .val-card:hover { border-color:var(--border-orange); transform:translateY(-4px); }
-.val-ico { width:56px; height:56px; border-radius:var(--r-full); background:rgba(232,89,26,0.1); border:1px solid var(--border-orange); display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--orange); margin:0 auto 16px; }
+.val-ico { width:56px; height:56px; border-radius:var(--r-full); background:rgba(208,82,21,0.1); border:1px solid var(--border-orange); display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--orange); margin:0 auto 16px; }
 .val-card h3 { font-size:15.5px; font-weight:700; color:var(--text); margin-bottom:8px; font-family:var(--font-head); }
 .val-card p { font-size:13px; color:var(--text-3); line-height:1.6; }
 
 .why-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
 .why-card { padding:26px 20px; background:var(--glass-2); border:1px solid var(--border); border-radius:var(--r-md); text-align:center; transition:all var(--t-md); }
 .why-card:hover { border-color:var(--border-orange); transform:translateY(-4px); }
-.why-ico { width:50px; height:50px; border-radius:var(--r-sm); background:rgba(232,89,26,0.1); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--orange); margin:0 auto 14px; }
+.why-ico { width:50px; height:50px; border-radius:var(--r-sm); background:rgba(208,82,21,0.1); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--orange); margin:0 auto 14px; }
 .why-card h3 { font-size:15px; font-weight:700; color:var(--text); margin-bottom:7px; font-family:var(--font-head); }
 .why-card p { font-size:13px; color:var(--text-3); line-height:1.6; }
 
@@ -893,7 +1167,9 @@ button { cursor:pointer; border:none; background:none; }
 
 @media (max-width:768px) {
   :root { --section:64px; }
-  .top-bar { display:none; }
+  .top-bar { padding:5px 0; font-size:11.5px; }
+  .top-bar-left { display:none; }
+  .top-bar .container { justify-content:center; }
   .navbar-nav,.navbar-cta { display:none; }
   .hamburger { display:flex; }
   .hero { min-height:90vh; }
@@ -929,11 +1205,16 @@ button { cursor:pointer; border:none; background:none; }
 /* ── Video Background Sections ──────────────────────────────────── */
 .section-video-wrap { position:relative; overflow:hidden; }
 .section-video-bg {
-  position:absolute; inset:0;
-  width:100%; height:100%;
-  object-fit:cover; z-index:0;
+  position:absolute;
+  top:50%; left:50%;
+  width:max(100%, 177.78vh);
+  height:max(100%, 56.25vw);
+  transform:translate(-50%,-50%);
+  z-index:0;
   opacity:0.10;
   pointer-events:none;
+  border:none;
+  object-fit:cover;
 }
 .section-video-overlay {
   position:absolute; inset:0; z-index:1;
@@ -943,10 +1224,16 @@ button { cursor:pointer; border:none; background:none; }
 
 /* Subtle hero video layer (behind canvas) */
 #hero-video {
-  position:absolute; inset:0;
-  width:100%; height:100%;
-  object-fit:cover; z-index:0;
-  opacity:0.07; pointer-events:none;
+  position:absolute;
+  top:50%; left:50%;
+  width:max(100%, 177.78vh);
+  height:max(100%, 56.25vw);
+  transform:translate(-50%,-50%);
+  z-index:0;
+  opacity:0.07;
+  pointer-events:none;
+  border:none;
+  object-fit:cover;
 }
 
 /* ── Image-background sections ──────────────────────────────────── */

@@ -8,14 +8,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="../css/styles.css" />
+  <script>if(localStorage.getItem("besits-theme")==="light")document.documentElement.classList.add("light-mode");</script>
   <style>
     .article-hero { min-height:420px; position:relative; background-size:cover; background-position:center; display:flex; align-items:flex-end; padding-bottom:60px; overflow:hidden; }
     .article-hero::before { content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.4) 100%); }
     .article-hero-content { position:relative; z-index:1; }
-    .article-cat { display:inline-block; padding:5px 14px; border-radius:9999px; background:rgba(232,89,26,0.2); border:1px solid rgba(232,89,26,0.4); color:#E8591A; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px; }
+    .article-cat { display:inline-block; padding:5px 14px; border-radius:9999px; background:rgba(201,74,16,0.2); border:1px solid rgba(201,74,16,0.4); color:#C94A10; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px; }
     .article-title { font-family:'Poppins',sans-serif; font-size:clamp(24px,4vw,44px); font-weight:800; color:#fff; line-height:1.2; margin-bottom:16px; max-width:800px; }
     .article-meta { display:flex; gap:20px; font-size:13px; color:rgba(255,255,255,0.45); flex-wrap:wrap; }
-    .article-meta i { color:#E8591A; margin-right:5px; }
+    .article-meta i { color:#C94A10; margin-right:5px; }
     .article-body { max-width:780px; margin:0 auto; padding:60px 20px 80px; font-size:16px; line-height:1.85; color:rgba(255,255,255,0.75); }
     .article-body h2 { font-family:'Poppins',sans-serif; font-size:clamp(20px,3vw,28px); font-weight:700; color:rgba(255,255,255,0.95); margin:52px 0 20px; line-height:1.3; }
     .article-body h3 { font-family:'Poppins',sans-serif; font-size:18px; font-weight:700; color:rgba(255,255,255,0.9); margin:36px 0 14px; }
@@ -23,12 +24,12 @@
     .article-body ul { padding-left:24px; margin-bottom:22px; }
     .article-body li { margin-bottom:10px; }
     .article-body strong { color:rgba(255,255,255,0.95); font-weight:600; }
-    .highlight-box { background:rgba(232,89,26,0.08); border-left:3px solid #E8591A; padding:20px 24px; border-radius:0 8px 8px 0; margin:32px 0; }
+    .highlight-box { background:rgba(201,74,16,0.08); border-left:3px solid #C94A10; padding:20px 24px; border-radius:0 8px 8px 0; margin:32px 0; }
     .highlight-box p { margin:0; color:rgba(255,255,255,0.8); }
-    .article-cta { background:rgba(232,89,26,0.08); border:1px solid rgba(232,89,26,0.25); border-radius:16px; padding:40px; text-align:center; margin-top:60px; }
+    .article-cta { background:rgba(201,74,16,0.08); border:1px solid rgba(201,74,16,0.25); border-radius:16px; padding:40px; text-align:center; margin-top:60px; }
     .article-cta h3 { font-family:'Poppins',sans-serif; font-size:22px; font-weight:700; margin-bottom:12px; color:#fff; }
     .article-cta p { color:rgba(255,255,255,0.55); margin-bottom:24px; }
-    .back-link { display:inline-flex; align-items:center; gap:8px; color:#E8591A; font-size:14px; font-weight:600; margin-bottom:40px; transition:gap 0.2s; text-decoration:none; }
+    .back-link { display:inline-flex; align-items:center; gap:8px; color:#C94A10; font-size:14px; font-weight:600; margin-bottom:40px; transition:gap 0.2s; text-decoration:none; }
     .back-link:hover { gap:12px; }
     hr.article-divider { border:none; border-top:1px solid rgba(255,255,255,0.08); margin:40px 0; }
   </style>
@@ -36,7 +37,7 @@
 <body>
 <div id="scroll-progress"></div>
 <div class="top-bar"><div class="container"><div class="top-bar-left"><div class="top-bar-item"><i class="fas fa-phone"></i><a href="tel:+233243543893">+233 243 543 893</a></div><div class="top-bar-item"><i class="fas fa-envelope"></i><a href="mailto:support@berntecho.com">support@berntecho.com</a></div><div class="top-bar-item"><i class="fas fa-location-dot"></i><span>Afienya, Ghana</span></div></div><div class="top-bar-right"><span>Anything IT, We fix it.</span></div></div></div>
-<nav class="navbar"><div class="container"><a href="../index.html" class="`navbar-brand"><img src="../MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a><ul class="navbar-nav"><li><a href="../index.html" class="nav-link">Home</a></li><li><a href="../about.html" class="nav-link">About</a></li><li><a href="../services.html" class="nav-link">Services</a></li><li><a href="../shop.html" class="nav-link">Shop</a></li><li><a href="../training.html" class="nav-link">Training</a></li><li><a href="../gallery.html" class="nav-link">Gallery</a></li><li><a href="../blog.html" class="nav-link active">Blog</a></li><li><a href="../faq.html" class="nav-link">FAQ</a></li><li><a href="../contact.html" class="nav-link">Contact</a></li></ul><a href="../contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a><button class="hamburger"><span></span><span></span><span></span></button></div></nav>
+<nav class="navbar"><div class="container"><a href="../index.html" class="navbar-brand"><img src="../MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a><ul class="navbar-nav"><li><a href="../index.html" class="nav-link">Home</a></li><li><a href="../about.html" class="nav-link">About</a></li><li><a href="../services.html" class="nav-link">Services</a></li><li><a href="../shop.html" class="nav-link">Shop</a></li><li><a href="../training.html" class="nav-link">Training</a></li><li><a href="../gallery.html" class="nav-link">Gallery</a></li><li><a href="../blog.html" class="nav-link active">Blog</a></li><li><a href="../faq.html" class="nav-link">FAQ</a></li><li><a href="../contact.html" class="nav-link">Contact</a></li></ul><a href="../contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a><button class="hamburger"><span></span><span></span><span></span></button></div></nav>
 <div class="mobile-nav"><button class="mnav-close"><i class="fas fa-xmark"></i></button><a href="../index.html" class="nav-link">Home</a><a href="../about.html" class="nav-link">About</a><a href="../services.html" class="nav-link">Services</a><a href="../shop.html" class="nav-link">Shop</a><a href="../training.html" class="nav-link">Training</a><a href="../gallery.html" class="nav-link">Gallery</a><a href="../blog.html" class="nav-link active">Blog</a><a href="../faq.html" class="nav-link">FAQ</a><a href="../contact.html" class="nav-link">Contact</a><div class="navbar-cta"><a href="../contact.html" class="btn-nav">Get a Quote <i class="fas fa-arrow-right"></i></a></div></div>
 
 <div class="article-hero" style="background-image:url('../MEDIA/work pics/128519.jpg')">
@@ -119,8 +120,6 @@
 <footer class="footer"><div class="container"><div class="footer-grid"><div><img src="../MEDIA/BESITS LOGO.png" alt="BESITS" class="footer-logo" /><p class="footer-desc">Berntecho Electronic Security &amp; IT Solutions — Ghana's trusted partner since 2017.</p></div><div class="footer-col"><h5>Quick Links</h5><div class="footer-links"><a href="../index.html">Home</a><a href="../about.html">About</a><a href="../services.html">Services</a><a href="../training.html">Training</a><a href="../shop.html">Shop</a><a href="../gallery.html">Gallery</a><a href="../blog.html">Blog</a><a href="../faq.html">FAQ</a><a href="../contact.html">Contact</a></div></div><div class="footer-col"><h5>Contact</h5><div class="footer-ci"><i class="fas fa-phone"></i><a href="tel:+233243543893">+233 243 543 893</a></div><div class="footer-ci"><i class="fas fa-envelope"></i><a href="mailto:info@berntecho.com">info@berntecho.com</a></div><div class="footer-ci"><i class="fas fa-location-dot"></i><span>Afienya, Greater Accra, Ghana</span></div><div class="footer-ci"><i class="fas fa-clock"></i><span>Mon–Fri 8AM–6PM · Sat 9AM–3PM</span></div></div><div class="footer-col"><h5>Stay Connected</h5><div class="socials"><a href="#" class="social"><i class="fab fa-facebook-f"></i></a><a href="#" class="social"><i class="fab fa-instagram"></i></a><a href="https://wa.me/233243543893" class="social"><i class="fab fa-whatsapp"></i></a><a href="#" class="social"><i class="fab fa-linkedin-in"></i></a></div></div></div></div><div class="footer-bottom"><div class="container">&copy; 2025 BESITS — All rights reserved.</div></div></footer>
 <a href="https://wa.me/233243543893" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
 <div class="float-btns"><button id="btn-bottom" class="float-btn"><i class="fas fa-chevron-down"></i></button><button id="btn-top" class="float-btn"><i class="fas fa-chevron-up"></i></button></div>
-<script src="../js/supabase.min.js"></script>
-<script src="../js/db.js"></script>
-<script src="../js/main.js"></script>
+<script src="../js/main.js" defer></script>
 </body>
 </html>

@@ -9,6 +9,79 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="https://cdn.quilljs.com/1.3.7/quill.snow.css" />
+  <style>
+    /* ── Toggle switch ── */
+    .toggle-switch { display:inline-flex;align-items:center;cursor:pointer;gap:0 }
+    .toggle-switch input { display:none }
+    .toggle-track {
+      width:44px;height:24px;border-radius:99px;background:rgba(255,255,255,0.12);
+      border:1px solid rgba(255,255,255,0.2);position:relative;transition:.25s;
+    }
+    .toggle-track::after {
+      content:'';position:absolute;top:3px;left:3px;
+      width:16px;height:16px;border-radius:50%;background:#fff;
+      transition:.25s;
+    }
+    .toggle-switch input:checked + .toggle-track { background:var(--orange);border-color:var(--orange); }
+    .toggle-switch input:checked + .toggle-track::after { left:23px; }
+
+    /* ── Product image thumbnails in admin ── */
+    .prod-imgs { display:flex;flex-wrap:wrap;gap:8px;margin-top:8px; }
+    .prod-img-thumb {
+      position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;
+      border:1.5px solid rgba(255,255,255,0.12);flex-shrink:0;
+    }
+    .prod-img-thumb img { width:100%;height:100%;object-fit:cover;display:block; }
+    .prod-img-thumb .thumb-del {
+      position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;
+      background:rgba(239,68,68,0.9);color:#fff;border:none;cursor:pointer;
+      font-size:10px;display:flex;align-items:center;justify-content:center;
+    }
+
+    /* ── Blog post list items ── */
+    .blog-post-item {
+      display:flex;align-items:center;gap:14px;
+      padding:14px 16px;border-radius:10px;
+      background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+      margin-bottom:8px;cursor:pointer;transition:.2s;
+    }
+    .blog-post-item:hover { border-color:rgba(208,82,21,0.35);background:rgba(208,82,21,0.05); }
+    .blog-post-item .bpi-cover {
+      width:56px;height:40px;border-radius:6px;object-fit:cover;flex-shrink:0;
+      background:rgba(255,255,255,0.07);
+    }
+    .bpi-title { font-size:14px;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:3px; }
+    .bpi-meta { font-size:12px;color:rgba(255,255,255,0.35); }
+    .bpi-draft { display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(251,191,36,0.15);color:#fbbf24;font-size:11px;font-weight:700;margin-left:8px; }
+    .bpi-feat  { display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(208,82,21,0.15);color:#D05215;font-size:11px;font-weight:700;margin-left:6px; }
+
+    /* ── Gallery admin grid ── */
+    .gallery-admin-item {
+      position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;
+      background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);
+    }
+    .gallery-admin-item img { width:100%;height:100%;object-fit:cover;display:block; }
+    .gallery-admin-item .gai-del {
+      position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;
+      background:rgba(239,68,68,0.9);color:#fff;border:none;cursor:pointer;
+      font-size:11px;display:flex;align-items:center;justify-content:center;
+    }
+    .gallery-admin-item .gai-vid-icon {
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      font-size:28px;color:rgba(255,255,255,0.75);pointer-events:none;
+    }
+    .gallery-admin-item .gai-cat {
+      position:absolute;bottom:0;left:0;right:0;
+      background:linear-gradient(transparent,rgba(0,0,0,0.7));
+      padding:14px 6px 5px;font-size:10px;color:rgba(255,255,255,0.6);text-align:center;
+    }
+
+    /* ── Quill editor dark theming ── */
+    .ql-toolbar { border-radius:8px 8px 0 0!important;border-color:rgba(255,255,255,0.15)!important; }
+    .ql-container { border-radius:0 0 8px 8px!important;border-color:rgba(255,255,255,0.15)!important; }
+    #blog-body-editor .ql-editor { min-height:380px;font-size:15px;line-height:1.7; }
+  </style>
 </head>
 <body>
 
@@ -50,6 +123,12 @@
       </div>
       <div class="snav-item" data-panel="products">
         <i class="fas fa-box"></i> Products / Shop
+      </div>
+      <div class="snav-item" data-panel="blog">
+        <i class="fas fa-newspaper"></i> Blog / Articles
+      </div>
+      <div class="snav-item" data-panel="gallery">
+        <i class="fas fa-images"></i> Gallery
       </div>
       <div class="snav-item" data-panel="training">
         <i class="fas fa-graduation-cap"></i> Training
@@ -95,14 +174,14 @@
       <div class="panel active" id="panel-dashboard">
         <h2 class="panel-title">Welcome Back</h2>
         <p class="panel-desc">BESITS site overview. Use the sidebar to edit any section and publish your changes.</p>
-        <div id="db-setup-banner" style="display:none;background:rgba(232,89,26,0.12);border:1px solid rgba(232,89,26,0.35);border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:13.5px;line-height:1.6;">
-          <strong style="color:#e8591a"><i class="fas fa-triangle-exclamation"></i> Database not set up yet.</strong><br/>
+        <div id="db-setup-banner" style="display:none;background:rgba(201,74,16,0.12);border:1px solid rgba(201,74,16,0.35);border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:13.5px;line-height:1.6;">
+          <strong style="color:#D05215"><i class="fas fa-triangle-exclamation"></i> Database not set up yet.</strong><br/>
           Open <strong>Supabase → SQL Editor</strong>, paste the contents of <code style="background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:4px">supabase_setup.sql</code> from your project folder, and click <strong>Run</strong>. Then refresh this page.
         </div>
         <div class="dash-stats">
           <div class="dash-stat">
             <div class="dash-stat-icon"><i class="fas fa-file-lines"></i></div>
-            <div class="dash-stat-num">7</div>
+            <div class="dash-stat-num">9</div>
             <div class="dash-stat-lbl">Pages</div>
           </div>
           <div class="dash-stat">
@@ -116,8 +195,8 @@
             <div class="dash-stat-lbl">Submissions</div>
           </div>
           <div class="dash-stat">
-            <div class="dash-stat-icon" style="color:#e8591a"><i class="fas fa-envelope"></i></div>
-            <div class="dash-stat-num" id="stat-new-msgs" style="color:#e8591a">—</div>
+            <div class="dash-stat-icon" style="color:#D05215"><i class="fas fa-envelope"></i></div>
+            <div class="dash-stat-num" id="stat-new-msgs" style="color:#D05215">—</div>
             <div class="dash-stat-lbl">New Messages</div>
           </div>
           <div class="dash-stat">
@@ -136,6 +215,8 @@
           <div class="dash-quick-item" data-panel="hero"><i class="fas fa-house"></i><span>Edit Hero Text</span></div>
           <div class="dash-quick-item" data-panel="contact"><i class="fas fa-phone"></i><span>Update Contact Info</span></div>
           <div class="dash-quick-item" data-panel="products"><i class="fas fa-box"></i><span>Manage Products</span></div>
+          <div class="dash-quick-item" data-panel="blog"><i class="fas fa-newspaper"></i><span>Write Blog Article</span></div>
+          <div class="dash-quick-item" data-panel="gallery"><i class="fas fa-images"></i><span>Upload Gallery Photos</span></div>
           <div class="dash-quick-item" data-panel="training"><i class="fas fa-graduation-cap"></i><span>Training Prices &amp; Dates</span></div>
           <div class="dash-quick-item" data-panel="faq"><i class="fas fa-circle-question"></i><span>Edit FAQ</span></div>
           <div class="dash-quick-item" data-panel="settings"><i class="fas fa-gear"></i><span>Site Settings</span></div>
@@ -206,11 +287,205 @@
       <!-- ── PRODUCTS ── -->
       <div class="panel" id="panel-products">
         <h2 class="panel-title">Products / Shop</h2>
-        <p class="panel-desc">Manage products shown in the shop. Add prices, descriptions, and categories.</p>
+        <p class="panel-desc">Manage products, prices, images, and descriptions shown in the shop. Use "Save &amp; Publish" to apply changes.</p>
+
+        <div class="edit-card" id="products-import-card" style="display:none;background:rgba(208,82,21,0.07);border-color:rgba(208,82,21,0.25)">
+          <div class="edit-card-title"><i class="fas fa-cloud-arrow-up"></i> First-Time Setup</div>
+          <p style="font-size:13.5px;color:rgba(255,255,255,0.55);margin-bottom:16px">The products database is empty. Import the default products to get started — you can then edit, add, or remove any of them.</p>
+          <button class="btn-add-item" id="btn-import-products" style="background:var(--orange);border-color:var(--orange)">
+            <i class="fas fa-download"></i> Import Default Products
+          </button>
+        </div>
+
         <div class="edit-card">
           <div class="edit-card-title"><i class="fas fa-box"></i> Product Listings</div>
+          <p style="font-size:13px;color:rgba(255,255,255,0.35);margin-bottom:16px">Each product can have a name, price, images, description, and bullet-point features. Images are uploaded to cloud storage.</p>
           <div class="list-editor" id="products-list"></div>
           <button class="btn-add-item" id="add-product"><i class="fas fa-plus"></i> Add Product</button>
+        </div>
+      </div>
+
+      <!-- ── BLOG ── -->
+      <div class="panel" id="panel-blog">
+        <h2 class="panel-title">Blog / Articles</h2>
+        <p class="panel-desc">Write and publish articles. Use the rich text editor to format content — no coding needed.</p>
+
+        <!-- List view -->
+        <div id="blog-list-view">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <span style="color:rgba(255,255,255,0.4);font-size:13px" id="blog-post-count">Loading articles…</span>
+            <button class="btn-add-item" id="btn-new-article" style="background:var(--orange);border-color:var(--orange)">
+              <i class="fas fa-plus"></i> New Article
+            </button>
+          </div>
+          <div id="blog-posts-list"></div>
+        </div>
+
+        <!-- Editor view -->
+        <div id="blog-editor-view" style="display:none">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+            <button class="btn-add-item" id="btn-blog-back" style="border-color:rgba(255,255,255,0.15)">
+              <i class="fas fa-arrow-left"></i> Back to list
+            </button>
+            <span style="font-size:15px;font-weight:600;color:rgba(255,255,255,0.6)" id="editor-heading">New Article</span>
+          </div>
+
+          <div class="edit-card">
+            <div class="edit-card-title"><i class="fas fa-heading"></i> Article Details</div>
+            <div class="field-group"><label>Title *</label>
+              <input class="field-input" id="blog-title" placeholder="Article title…" />
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label>URL Slug * <span style="font-weight:400;color:rgba(255,255,255,0.3)">(auto-generated, no spaces)</span></label>
+                <input class="field-input" id="blog-slug" placeholder="my-article-slug" />
+              </div>
+              <div class="field-group">
+                <label>Category</label>
+                <select class="field-input" id="blog-category" style="cursor:pointer">
+                  <option value="cctv">CCTV</option>
+                  <option value="fence">Electric Fencing</option>
+                  <option value="gps">GPS Tracking</option>
+                  <option value="smart">Smart Homes</option>
+                  <option value="solar">Solar</option>
+                  <option value="it">IT Services</option>
+                  <option value="training">Training</option>
+                  <option value="general">General</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label>Author</label>
+                <input class="field-input" id="blog-author" placeholder="BESITS Team" />
+              </div>
+              <div class="field-group">
+                <label>Publish Date</label>
+                <input class="field-input" type="date" id="blog-date" />
+              </div>
+            </div>
+            <div class="field-row" style="margin-top:4px">
+              <div class="field-group" style="flex-direction:row;align-items:center;gap:12px;padding:10px 0">
+                <label style="margin:0;font-size:14px">Featured Article</label>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="blog-featured" />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="field-group" style="flex-direction:row;align-items:center;gap:12px;padding:10px 0">
+                <label style="margin:0;font-size:14px">Published (visible on site)</label>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="blog-published" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="edit-card">
+            <div class="edit-card-title"><i class="fas fa-image"></i> Cover Image</div>
+            <div id="blog-cover-preview" style="margin-bottom:12px;display:none">
+              <img id="blog-cover-img" src="" alt="" style="max-width:100%;max-height:200px;border-radius:8px;object-fit:cover;display:block" />
+              <button id="btn-blog-cover-remove" style="margin-top:8px;font-size:12px;color:#ef4444;background:none;border:none;cursor:pointer;padding:0">
+                <i class="fas fa-xmark"></i> Remove image
+              </button>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <button class="btn-add-item" id="btn-blog-cover-upload">
+                <i class="fas fa-upload"></i> Upload Photo
+              </button>
+              <input type="file" id="blog-cover-file" accept="image/*" style="display:none" />
+              <span style="font-size:13px;color:rgba(255,255,255,0.3)">or paste a URL:</span>
+              <input class="field-input" id="blog-cover-url" placeholder="https://…" style="flex:1;min-width:200px" />
+            </div>
+            <p style="font-size:12px;color:rgba(255,255,255,0.25);margin-top:8px">Recommended size: 1200 × 630 pixels</p>
+          </div>
+
+          <div class="edit-card">
+            <div class="edit-card-title"><i class="fas fa-align-left"></i> Excerpt <span style="font-weight:400;color:rgba(255,255,255,0.35)">(short summary for the blog listing)</span></div>
+            <div class="field-group">
+              <textarea class="field-textarea" id="blog-excerpt" placeholder="A 1–2 sentence summary shown on the blog page…" style="min-height:80px"></textarea>
+            </div>
+          </div>
+
+          <div class="edit-card">
+            <div class="edit-card-title"><i class="fas fa-file-alt"></i> Article Body <span style="font-weight:400;color:rgba(255,255,255,0.35)">(use the toolbar to format — like Microsoft Word)</span></div>
+            <div id="blog-body-editor"></div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn-add-item" id="btn-save-article" style="background:var(--orange);border-color:var(--orange)">
+              <i class="fas fa-save"></i> Save Article
+            </button>
+            <button class="btn-add-item" id="btn-delete-article" style="color:#ef4444;border-color:rgba(239,68,68,0.3);display:none">
+              <i class="fas fa-trash"></i> Delete Article
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GALLERY ── -->
+      <div class="panel" id="panel-gallery">
+        <h2 class="panel-title">Gallery</h2>
+        <p class="panel-desc">Upload work photos and add videos to the gallery page. Everything updates immediately.</p>
+
+        <div class="edit-card">
+          <div class="edit-card-title"><i class="fas fa-upload"></i> Upload Photos</div>
+          <p style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:16px">Select one or multiple images. They are stored securely in the cloud and appear on the Gallery page right away.</p>
+          <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
+            <div>
+              <button class="btn-add-item" id="btn-gallery-upload">
+                <i class="fas fa-images"></i> Choose Photos
+              </button>
+              <input type="file" id="gallery-file-input" accept="image/*" multiple style="display:none" />
+            </div>
+            <div class="field-group" style="flex:1;min-width:180px;margin:0">
+              <label>Category</label>
+              <select class="field-input" id="gallery-upload-cat" style="cursor:pointer">
+                <option value="cctv">CCTV Installations</option>
+                <option value="fence">Electric Fencing</option>
+                <option value="gps">GPS Tracking</option>
+                <option value="smart">Smart Home</option>
+                <option value="solar">Solar</option>
+                <option value="training">Training</option>
+                <option value="events">Events</option>
+                <option value="general">General</option>
+              </select>
+            </div>
+          </div>
+          <div id="gallery-upload-status" style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.4);display:none">Uploading…</div>
+        </div>
+
+        <div class="edit-card">
+          <div class="edit-card-title"><i class="fas fa-video"></i> Add Gumlet Video</div>
+          <p style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:14px">Paste the Gumlet video ID (found in your Gumlet dashboard) to add a video to the gallery.</p>
+          <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+            <div class="field-group" style="flex:1;min-width:200px;margin:0">
+              <label>Gumlet Video ID</label>
+              <input class="field-input" id="gallery-video-id" placeholder="e.g. 69d657b279cd218090e1f7c3" />
+            </div>
+            <div class="field-group" style="margin:0">
+              <label>Category</label>
+              <select class="field-input" id="gallery-video-cat" style="cursor:pointer">
+                <option value="cctv">CCTV</option>
+                <option value="fence">Electric Fencing</option>
+                <option value="gps">GPS Tracking</option>
+                <option value="training">Training</option>
+                <option value="events">Events</option>
+              </select>
+            </div>
+            <button class="btn-add-item" id="btn-add-gallery-video"><i class="fas fa-plus"></i> Add Video</button>
+          </div>
+        </div>
+
+        <div class="edit-card">
+          <div class="edit-card-title" style="display:flex;align-items:center;justify-content:space-between">
+            <span><i class="fas fa-images"></i> Current Gallery Items</span>
+            <span id="gallery-count" style="font-size:13px;font-weight:400;color:rgba(255,255,255,0.35)">Loading…</span>
+          </div>
+          <div id="gallery-items-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px">
+            <p style="color:rgba(255,255,255,0.3);font-size:13px;grid-column:1/-1">Loading…</p>
+          </div>
         </div>
       </div>
 
@@ -286,7 +561,7 @@
           <button class="subs-tab-btn" data-subs-tab="newsletter"><i class="fas fa-paper-plane"></i> Newsletter</button>
         </div>
         <div class="subs-table-wrap" id="subs-content">
-          <p style="color:rgba(255,255,255,0.4);padding:24px">Click a tab to load submissions.</p>
+          <p style="color:rgba(255,255,255,0.4);padding:24px">Loading…</p>
         </div>
       </div>
 
@@ -318,6 +593,7 @@
 <!-- Toast -->
 <div class="toast" id="toast"><i class="fas fa-circle-check"></i> <span id="toast-msg">Changes published!</span></div>
 
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 <script src="js/supabase.min.js" defer></script>
 <script src="js/db.js" defer></script>
 <script src="js/admin.js" defer></script>
