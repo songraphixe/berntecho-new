@@ -1,119 +1,102 @@
 /* ================================================================
-   BESITS — Supabase Backend Client
+   BESITS — Public Firebase data layer (ES module)
+   ----------------------------------------------------------------
+   Loaded on every public page. Exposes window.BESITS_DB and fires
+   a 'besits:db-ready' event so classic scripts (main.js) can use it.
+   Visitors can only CREATE form entries and READ site content /
+   published projects — see firestore.rules.
    ================================================================ */
 
-const SUPA_URL = 'https://irsywbqghfrfdashnpqz.supabase.co';
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyc3l3YnFnaGZyZmRhc2hucHF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNjE3ODQsImV4cCI6MjA5MDYzNzc4NH0.0j6CMv95ZaKh84ro4R7tqPTiaPhB4jb4i-F4io3W1Gw';
+import { FIREBASE_CONFIG } from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+import {
+  getFirestore, collection, addDoc, doc, setDoc, getDoc, getDocs,
+  query, where, orderBy, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
 
-/* ── Safe init ───────────────────────────────────────────────── */
-let db = null;
-try {
-  if (typeof supabase !== 'undefined' && supabase.createClient) {
-    db = supabase.createClient(SUPA_URL, SUPA_KEY);
-    console.log('[BESITS] Supabase connected ✓');
-  } else {
-    console.error('[BESITS] Supabase library not loaded');
-  }
-} catch (e) {
-  console.error('[BESITS] Supabase init error:', e);
-}
+export const isConfigured = !String(FIREBASE_CONFIG.apiKey).startsWith('REPLACE');
 
-function dbReady() {
-  if (!db) throw new Error('Database not available. Check your internet connection and refresh.');
+export const app = isConfigured ? initializeApp(FIREBASE_CONFIG) : null;
+export const db  = app ? getFirestore(app) : null;
+
+function ready() {
+  if (!db) throw new Error('Our form is temporarily unavailable. Please call or WhatsApp us.');
   return db;
 }
 
-/* ── Contact form submission ──────────────────────────────────── */
-async function submitContactForm(data) {
-  const { error } = await dbReady().from('contact_submissions').insert({
-    name:    data.name    || null,
-    phone:   data.phone   || null,
-    email:   data.email   || null,
-    subject: data.subject || null,
-    message: data.message || null
+const clip = (v, max) => {
+  const s = (v ?? '').toString().trim();
+  return s ? s.slice(0, max) : null;
+};
+
+/* ── Forms ───────────────────────────────────────────────────── */
+export async function submitContactForm(data) {
+  await addDoc(collection(ready(), 'contactSubmissions'), {
+    name:      clip(data.name, 120),
+    phone:     clip(data.phone, 40),
+    email:     clip(data.email, 200)?.toLowerCase() ?? null,
+    subject:   clip(data.subject, 200),
+    message:   clip(data.message, 5000),
+    status:    'new',
+    createdAt: serverTimestamp()
   });
-  if (error) throw error;
 }
 
-/* ── Training registration ───────────────────────────────────── */
-async function submitTrainingForm(data) {
-  const { error } = await dbReady().from('training_registrations').insert({
-    name:           data.name    || null,
-    phone:          data.phone   || null,
-    email:          data.email   || null,
-    program:        data.program || null,
-    preferred_date: data.date    || null,
-    message:        data.message || null
+export async function submitTrainingForm(data) {
+  await addDoc(collection(ready(), 'trainingRegistrations'), {
+    name:          clip(data.name, 120),
+    phone:         clip(data.phone, 40),
+    email:         clip(data.email, 200)?.toLowerCase() ?? null,
+    program:       clip(data.program, 60),
+    preferredDate: clip(data.date, 20),
+    message:       clip(data.message, 5000),
+    status:        'pending',
+    createdAt:     serverTimestamp()
   });
-  if (error) throw error;
 }
 
-/* ── Newsletter signup ───────────────────────────────────────── */
-async function subscribeNewsletter(email) {
-  const { error } = await dbReady()
-    .from('newsletter_signups')
-    .upsert(
-      { email: email.toLowerCase().trim(), status: 'subscribed' },
-      { onConflict: 'email' }
-    );
-  if (error) throw error;
+/* Newsletter: the document id is the email, so a repeat signup is an
+   update, which the rules refuse to visitors. That means "already
+   subscribed", so it is reported as success. */
+export async function subscribeNewsletter(email) {
+  const e = clip(email, 200)?.toLowerCase();
+  if (!e) throw new Error('Please enter your email.');
+  try {
+    await setDoc(doc(ready(), 'newsletter', e), {
+      email: e, status: 'subscribed', createdAt: serverTimestamp()
+    });
+  } catch (err) {
+    if (err?.code === 'permission-denied') return; // already on the list
+    throw err;
+  }
 }
 
-/* ── Site content sync (admin CMS) ──────────────────────────── */
-async function saveContentToCloud(contentObj) {
-  const { error } = await dbReady().from('site_content').upsert({
-    id: 1,
-    content: contentObj,
-    updated_at: new Date().toISOString()
-  });
-  if (error) throw error;
+/* ── Site content (edited in the admin dashboard) ────────────── */
+export async function loadSiteContent() {
+  const snap = await getDoc(doc(ready(), 'siteContent', 'main'));
+  if (!snap.exists()) return null;
+  const { updatedAt, ...content } = snap.data();
+  return content;
 }
 
-async function loadContentFromCloud() {
-  const { data, error } = await dbReady()
-    .from('site_content')
-    .select('content')
-    .eq('id', 1)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data.content || null;
+/* ── Projects / portfolio ────────────────────────────────────── */
+export async function loadPublishedProjects() {
+  const q = query(
+    collection(ready(), 'projects'),
+    where('published', '==', true),
+    orderBy('order', 'asc')
+  );
+  const snap = await getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-/* ── Admin: fetch submissions ────────────────────────────────── */
-async function getContactSubmissions() {
-  const { data, error } = await dbReady()
-    .from('contact_submissions')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data || [];
-}
-
-async function getTrainingRegistrations() {
-  const { data, error } = await dbReady()
-    .from('training_registrations')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data || [];
-}
-
-async function getNewsletterSignups() {
-  const { data, error } = await dbReady()
-    .from('newsletter_signups')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data || [];
-}
-
-/* ── Admin: update status ────────────────────────────────────── */
-async function markStatus(tableName, id, status) {
-  const { error } = await dbReady().from(tableName).update({ status }).eq('id', id);
-  if (error) throw error;
-}
-
-async function deleteRecord(tableName, id) {
-  const { error } = await dbReady().from(tableName).delete().eq('id', id);
-  if (error) throw error;
-}
+/* ── Bridge for classic (non-module) scripts ─────────────────── */
+window.BESITS_DB = {
+  isConfigured,
+  submitContactForm,
+  submitTrainingForm,
+  subscribeNewsletter,
+  loadSiteContent,
+  loadPublishedProjects
+};
+window.dispatchEvent(new Event('besits:db-ready'));

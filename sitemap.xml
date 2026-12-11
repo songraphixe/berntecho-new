@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://berntecho.com/about</loc><priority>0.7</priority></url>
+  <url><loc>https://berntecho.com/blog</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/contact</loc><priority>0.9</priority></url>
+  <url><loc>https://berntecho.com/faq</loc><priority>0.7</priority></url>
+  <url><loc>https://berntecho.com/gallery</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://berntecho.com/privacy</loc><priority>0.2</priority></url>
+  <url><loc>https://berntecho.com/services</loc><priority>0.9</priority></url>
+  <url><loc>https://berntecho.com/shop</loc><priority>0.8</priority></url>
+  <url><loc>https://berntecho.com/terms</loc><priority>0.2</priority></url>
+  <url><loc>https://berntecho.com/training</loc><priority>0.8</priority></url>
+  <url><loc>https://berntecho.com/articles/cctv-5-reasons</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/articles/electric-fence-vs-barbed-wire</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/articles/gps-fleet-tracking</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/articles/gps-technician-program</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/articles/network-security-smes</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/articles/offgrid-solar</loc><priority>0.6</priority></url>
+  <url><loc>https://berntecho.com/articles/smart-home-automation</loc><priority>0.6</priority></url>
+</urlset>

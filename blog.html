@@ -5,6 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blog — BESITS | Security Tips &amp; Industry News</title>
   <meta name="description" content="Security tips, IT insights, and industry news from BESITS — Ghana's leading electronic security and IT solutions company in Afienya." />
+  <link rel="canonical" href="https://berntecho.com/blog" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BESITS" />
+  <meta property="og:title" content="Blog — BESITS | Security Tips &amp; Industry News" />
+  <meta property="og:description" content="Security tips, IT insights, and industry news from BESITS — Ghana&#x27;s leading electronic security and IT solutions company in Afienya." />
+  <meta property="og:url" content="https://berntecho.com/blog" />
+  <meta property="og:image" content="https://berntecho.com/MEDIA/CCTV.jpg" />
+  <meta property="og:locale" content="en_GH" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://berntecho.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://berntecho.com/blog"
+    }
+  ]
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
@@ -285,7 +314,7 @@
 <!-- NAVBAR -->
 <nav class="navbar">
   <div class="container">
-    <a href="index.html" class="`navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a>
+    <a href="index.html" class="navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a>
     <ul class="navbar-nav">
       <li><a href="index.html"    class="nav-link">Home</a></li>
       <li><a href="about.html"    class="nav-link">About</a></li>
@@ -591,12 +620,7 @@
       </div>
     </div>
   </div>
-  <div class="footer-bottom">
-    <div class="container">
-      &copy; 2024 BESITS — All rights reserved. &nbsp;·&nbsp;
-      <a href="admin.html" style="color:var(--text-4);font-size:11px;">Admin</a>
-    </div>
-  </div>
+  <div class="footer-bottom"><div class="container">&copy; <span class="js-year">2026</span> BESITS — Berntecho Electronic Security &amp; IT Solutions. All rights reserved. &nbsp;·&nbsp; <a href="terms.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a></div></div>
 </footer>
 
 <!-- FLOAT ELEMENTS -->
@@ -606,9 +630,9 @@
   <button id="btn-top"    class="float-btn"><i class="fas fa-chevron-up"></i></button>
 </div>
 
-<script src="js/supabase.min.js" defer></script>
-<script src="js/db.js" defer></script>
-<script src="js/main.js" defer></script>
+<script src="js/site-defaults.js?v=2" defer></script>
+<script src="js/main.js?v=2" defer></script>
+<script type="module" src="js/db.js?v=2"></script>
 <script>
   document.querySelectorAll('.topic-pill').forEach(pill => {
     pill.addEventListener('click', () => {

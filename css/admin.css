@@ -288,3 +288,55 @@ input, select, textarea { font-family: inherit; }
 }
 .subs-btn:hover { border-color: var(--orange); color: var(--orange); }
 .subs-btn.subs-del:hover { border-color: #ef4444; color: #ef4444; }
+
+/* ── Login extras (Firebase Auth) ───────────────────────────── */
+.login-card .login-input { margin-bottom: 16px; }
+.login-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -4px 0 20px; font-size: 13px; }
+.login-remember { display: flex; align-items: center; gap: 8px; color: var(--text-2); cursor: pointer; }
+.login-remember input { accent-color: var(--orange); }
+.login-link { background: none; border: 0; color: var(--orange); font: inherit; font-size: 13px; cursor: pointer; padding: 0; }
+.login-link:hover { text-decoration: underline; }
+.login-btn[disabled] { opacity: .6; cursor: wait; }
+.login-error, .login-info { font-size: 13px; text-align: center; margin-top: 14px; display: none; line-height: 1.5; }
+.login-error.show { display: block; }
+.login-info { color: var(--success); }
+.login-info.show { display: block; }
+.topbar-user { font-size: 13px; color: var(--text-2); margin-right: 4px; }
+@media (max-width: 640px) { .topbar-user { display: none; } }
+
+/* ── Projects panel ──────────────────────────────────────────── */
+.notice-banner {
+  background: rgba(232,89,26,0.10); border: 1px solid rgba(232,89,26,0.35);
+  border-radius: 12px; padding: 14px 18px; margin-bottom: 24px;
+  font-size: 13.5px; line-height: 1.6; color: var(--text-2);
+}
+.notice-banner strong { color: var(--orange); display: block; margin-bottom: 2px; }
+.notice-banner code { color: var(--text); }
+.check-row {
+  display: flex !important; align-items: center; gap: 10px; text-transform: none !important;
+  letter-spacing: 0 !important; font-size: 14px !important; font-weight: 500 !important;
+  color: var(--text) !important; padding-top: 10px; cursor: pointer;
+}
+.check-row input { accent-color: var(--orange); width: 16px; height: 16px; }
+.proj-preview { margin-top: 10px; }
+.proj-preview img { max-height: 140px; max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+.proj-form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+input[type="file"].field-input:disabled { opacity: 0.4; cursor: not-allowed; }
+.proj-list { display: flex; flex-direction: column; gap: 10px; }
+.proj-item {
+  display: flex; gap: 14px; align-items: center; padding: 12px;
+  background: var(--glass); border: 1px solid var(--border); border-radius: var(--r);
+}
+.proj-thumb {
+  width: 72px; height: 54px; flex-shrink: 0; border-radius: 6px; object-fit: cover;
+  background: var(--bg-3); display: grid; place-items: center; color: var(--text-3);
+}
+.proj-meta { flex: 1; min-width: 0; }
+.proj-meta strong { display: block; color: var(--text); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-meta span { font-size: 12px; color: var(--text-3); }
+.proj-badge { font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 20px; text-transform: uppercase; margin-left: 6px; }
+.proj-badge.on  { background: rgba(16,185,129,0.15); color: var(--success); }
+.proj-badge.off { background: rgba(255,255,255,0.08); color: var(--text-3); }
+.proj-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+
+[hidden] { display: none !important; }

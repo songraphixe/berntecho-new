@@ -5,6 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gallery — BESITS | Our Work in Pictures &amp; Video</title>
   <meta name="description" content="Browse BESITS's photo and video gallery — real CCTV installations, electric fencing, GPS tracking, training sessions, and events across Ghana." />
+  <link rel="canonical" href="https://berntecho.com/gallery" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BESITS" />
+  <meta property="og:title" content="Gallery — BESITS | Our Work in Pictures &amp; Video" />
+  <meta property="og:description" content="Browse BESITS&#x27;s photo and video gallery — real CCTV installations, electric fencing, GPS tracking, training sessions, and events across Ghana." />
+  <meta property="og:url" content="https://berntecho.com/gallery" />
+  <meta property="og:image" content="https://berntecho.com/MEDIA/CCTV.jpg" />
+  <meta property="og:locale" content="en_GH" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://berntecho.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Gallery",
+      "item": "https://berntecho.com/gallery"
+    }
+  ]
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
@@ -82,6 +111,34 @@
       background: rgba(0,0,0,0.45);
       opacity: 1;
     }
+
+    /* Featured projects (from the admin dashboard) */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    @media (max-width: 1024px) { .proj-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px)  { .proj-grid { grid-template-columns: 1fr; } }
+    .proj-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .proj-card-img { aspect-ratio: 4/3; background: #111; overflow: hidden; }
+    .proj-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .proj-card:hover .proj-card-img img { transform: scale(1.05); }
+    .proj-card-body { padding: 18px 20px 22px; }
+    .proj-card-cat {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #E8591A; margin-bottom: 8px;
+    }
+    .proj-card h3 { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
+    .proj-card-meta { font-size: 12.5px; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
+    .proj-card p { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.65); margin: 0; }
 
     /* Video grid */
     .video-grid {
@@ -258,7 +315,7 @@
 <!-- NAVBAR -->
 <nav class="navbar">
   <div class="container">
-    <a href="index.html" class="`navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a>
+    <a href="index.html" class="navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a>
     <ul class="navbar-nav">
       <li><a href="index.html"    class="nav-link">Home</a></li>
       <li><a href="about.html"    class="nav-link">About</a></li>
@@ -302,6 +359,20 @@
     <p>Real installations. Real results. A showcase of our work across Ghana.</p>
     <nav class="breadcrumb"><a href="index.html">Home</a><i class="fas fa-chevron-right"></i><span>Gallery</span></nav>
   </div></div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FEATURED PROJECTS (filled from Firebase; hidden when there are none)
+═══════════════════════════════════════════ -->
+<section class="section section-dark" id="featured-projects" hidden>
+  <div class="container">
+    <div class="s-head center">
+      <span class="s-tag"><i class="fas fa-circle-dot"></i> Recent Work</span>
+      <h2 class="s-title">Featured <span>Projects</span></h2>
+      <p class="s-sub">A selection of recent installations for homes and businesses across Ghana.</p>
+    </div>
+    <div class="proj-grid" id="proj-grid"></div>
+  </div>
 </section>
 
 <!-- ═══════════════════════════════════════════
@@ -579,12 +650,7 @@
       </div>
     </div>
   </div>
-  <div class="footer-bottom">
-    <div class="container">
-      &copy; 2024 BESITS — All rights reserved. &nbsp;·&nbsp;
-      <a href="admin.html" style="color:var(--text-4);font-size:11px;">Admin</a>
-    </div>
-  </div>
+  <div class="footer-bottom"><div class="container">&copy; <span class="js-year">2026</span> BESITS — Berntecho Electronic Security &amp; IT Solutions. All rights reserved. &nbsp;·&nbsp; <a href="terms.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a></div></div>
 </footer>
 
 <!-- LIGHTBOX -->
@@ -602,10 +668,10 @@
   <button id="btn-top"    class="float-btn"><i class="fas fa-chevron-up"></i></button>
 </div>
 
-<script src="js/gallery.js" defer></script>
-<script src="js/supabase.min.js" defer></script>
-<script src="js/db.js" defer></script>
-<script src="js/main.js" defer></script>
+<script src="js/gallery.js?v=3" defer></script>
+<script src="js/site-defaults.js?v=3" defer></script>
+<script src="js/main.js?v=3" defer></script>
+<script type="module" src="js/db.js?v=3"></script>
 
 </body>
 </html>

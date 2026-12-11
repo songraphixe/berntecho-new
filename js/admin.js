@@ -2,110 +2,32 @@
    BESITS Admin Dashboard JS
    ================================================================ */
 
-'use strict';
+import {
+  isConfigured, authMessage, signIn, signOutAdmin, resetPassword, changePassword,
+  watchAuth, loadSiteContent, saveSiteContent, COLLECTIONS, listCollection,
+  setStatus, deleteRecord,
+  storageEnabled, listProjects, saveProject, deleteProject,
+  uploadProjectImage, deleteProjectImage
+} from './admin-api.js';
 
 /* ── Default Content ─────────────────────────────────────────── */
-const DEFAULT_CONTENT = {
-  hero: {
-    badge:     "Ghana's #1 Security Company",
-    h1:        'We Secure & Power',
-    h3:        'Across Ghana.',
-    sub:       'BESITS delivers professional CCTV installation, electric fencing, GPS tracking, smart home automation, solar solutions, and IT services — all under one roof.',
-    words:     ['Homes', 'Businesses', 'Communities', 'Your Future'],
-    cta1Text:  'Explore Services',
-    cta1Href:  'services.html',
-    cta2Text:  'Get a Free Quote',
-    cta2Href:  'contact.html'
-  },
-  about: {
-    tag:         'About BESITS',
-    headline:    'Securing Ghana Since 2017',
-    desc:        'Berntecho Electronic Security & IT Solutions (BESITS) was founded in Afienya, Ghana with a singular mission: to make professional-grade security and IT solutions accessible to homes, businesses, and communities across the country.',
-    year:        '2017',
-    badgeLabel:  'Founded in Ghana',
-    mission:     'To provide reliable, affordable, and professional electronic security and IT solutions that protect lives and assets across Ghana.',
-    vision:      'To be Ghana\'s most trusted technology partner for security, smart automation, and IT services.'
-  },
-  services: [
-    { name: 'CCTV Installation',        desc: 'HD IP camera systems with remote viewing, night vision, and cloud storage.' },
-    { name: 'Electric Fencing',          desc: 'High-voltage perimeter protection for residential and commercial properties.' },
-    { name: 'GPS Tracking',             desc: 'Real-time vehicle and asset tracking with mobile app alerts.' },
-    { name: 'Smart Home Automation',    desc: 'Intelligent lighting, climate, and security control from your phone.' },
-    { name: 'Gate Automation',          desc: 'Motorised sliding and swing gates with remote and proximity access.' },
-    { name: 'Solar Installation',       desc: 'Off-grid and hybrid solar systems designed for Ghana\'s climate.' },
-    { name: 'Access Control',           desc: 'Biometric and card-based entry systems for offices and gated properties.' },
-    { name: 'POS Systems',              desc: 'Point-of-sale hardware and software setup for retail and hospitality.' },
-    { name: 'Intruder Detection',       desc: 'Motion sensors, glass-break detectors, and siren alert systems.' },
-    { name: 'Electrical Wiring',        desc: 'Professional internal wiring, DB boards, and load balancing.' },
-    { name: 'General IT Services',      desc: 'Networking, computer repairs, software setup, and tech support.' }
-  ],
-  products: [
-    { name: 'CCTV 4-Camera HD Kit',    price: 'GHS 1,200', category: 'cctv',    desc: '4x 2MP IP cameras, DVR, cables, power supply. Night vision. Remote viewing.' },
-    { name: 'CCTV 8-Camera Pro Kit',   price: 'GHS 2,100', category: 'cctv',    desc: '8x 4MP cameras, 8-ch NVR, 2TB HDD. Suitable for large premises.' },
-    { name: 'GPS Fleet Tracker',       price: 'GHS 350',   category: 'gps',     desc: 'Real-time tracking with ignition cut-off. Supports iOS & Android.' },
-    { name: 'GPS Asset Tracker',       price: 'GHS 180',   category: 'gps',     desc: 'Compact waterproof tracker. 30-day battery. Magnetic mount.' },
-    { name: 'Electric Fence Kit 100m', price: 'GHS 950',   category: 'fence',   desc: 'Energiser, 100m barbed wire, insulators, siren, warning signs included.' },
-    { name: 'Solar Inverter 2KVA',     price: 'GHS 1,400', category: 'solar',   desc: 'Pure sine wave inverter with built-in MPPT charger. 24V system.' },
-    { name: 'Smart Door Lock',         price: 'GHS 520',   category: 'smart',   desc: 'Fingerprint + PIN + card + key. Anti-tamper alarm. Remote unlock via app.' },
-    { name: 'Network Switch 24-Port',  price: 'GHS 480',   category: 'it',      desc: 'Managed Gigabit switch for SME networks. Rack-mountable. PoE ready.' },
-    { name: 'Wireless Access Point',   price: 'GHS 260',   category: 'it',      desc: 'Dual-band AC1200 ceiling mount AP. PoE powered. Easy cloud management.' }
-  ],
-  training: {
-    t1: { duration: '3 Days', fee: 'GHS 500', desc: 'Hands-on GPS tracker installation, configuration, and platform management. Covers vehicle fitting, SIM setup, and live tracking dashboards.' },
-    t2: { duration: '5 Days', fee: 'GHS 600', desc: 'Full electric fence design, installation, and maintenance course. Covers energisers, earth staking, wiring, alarming, and safety standards.' }
-  },
-  faq: [
-    { q: 'What services does BESITS offer?',              a: 'BESITS offers CCTV installation, electric fencing, GPS tracking, smart home automation, gate automation, solar systems, access control, POS systems, intruder detection, electrical wiring, and general IT services — plus certified training programs.' },
-    { q: 'Where are you located?',                        a: 'We are based in Afienya, Greater Accra Region, Ghana. We serve clients across Accra and surrounding areas. For large projects, we can travel further — contact us to discuss.' },
-    { q: 'What are your business hours?',                 a: 'Monday to Friday: 8:00 AM – 6:00 PM. Saturday: 9:00 AM – 3:00 PM. Closed on Sundays. For urgent matters, reach us via WhatsApp at +233 243 543 893.' },
-    { q: 'Do you provide installation after purchase?',   a: 'Yes. All products come with optional professional installation by our certified technicians. We configure, test, and demonstrate everything before leaving your premises.' },
-    { q: 'Do you offer support after installation?',      a: 'Yes, we provide after-sales support including remote troubleshooting, on-site repairs, software updates, and system health checks.' },
-    { q: 'How long does a typical installation take?',    a: 'A 4-camera CCTV setup typically takes 4–6 hours. Electric fence installations or larger commercial systems may require 1–2 days.' },
-    { q: 'Do you sell security equipment directly?',      a: 'Yes. We sell CCTV kits, GPS trackers, electric fence components, access control devices, solar accessories, and IT accessories. Visit our Shop page.' },
-    { q: 'Can I get a product demonstration before buying?', a: 'Absolutely. Visit our Afienya office for a hands-on demo. Call ahead to arrange a convenient time.' },
-    { q: 'How do I register for training?',               a: 'Visit our Training page and fill out the registration form. You can also call +233 243 543 893 or email support@berntecho.com.' },
-    { q: 'Is a certificate issued after training?',       a: 'Yes. Upon successful completion of any BESITS training program, participants receive a certificate of completion demonstrating their practical skills.' },
-    { q: 'Do I need prior experience to join?',           a: 'No prior experience required. A basic interest in electronics or IT is helpful but not mandatory. Our trainers start from fundamentals.' }
-  ],
-  contact: {
-    phone:    '+233 243 543 893',
-    email:    'support@berntecho.com',
-    address:  'Afienya, Greater Accra, Ghana',
-    hoursWk:  '8:00 AM – 6:00 PM',
-    hoursSat: '9:00 AM – 3:00 PM'
-  },
-  social: {
-    facebook:  'https://web.facebook.com/Berntechco/',
-    instagram: '#',
-    whatsapp:  '233243543893',
-    linkedin:  '#'
-  }
-};
+const DEFAULT_CONTENT = window.BESITS_DEFAULTS;
 
-/* ── Storage helpers ─────────────────────────────────────────── */
+/* ── Content state (loaded from Firebase after sign-in) ──────── */
+let loadedContent = null;
 function getContent() {
-  try {
-    const raw = localStorage.getItem('besits_content');
-    return raw ? JSON.parse(raw) : DEFAULT_CONTENT;
-  } catch (e) {
-    return DEFAULT_CONTENT;
-  }
-}
-
-function saveContent(data) {
-  localStorage.setItem('besits_content', JSON.stringify(data));
-}
-
-function getAdminPwd() {
-  return localStorage.getItem('besits_admin_pwd') || 'besits2024';
+  return loadedContent || DEFAULT_CONTENT;
 }
 
 /* ── DOM refs ────────────────────────────────────────────────── */
 const loginScreen  = document.getElementById('login-screen');
 const app          = document.getElementById('app');
+const loginForm    = document.getElementById('login-form');
+const loginEmail   = document.getElementById('login-email');
 const loginPass    = document.getElementById('login-pass');
 const loginBtn     = document.getElementById('login-btn');
 const loginError   = document.getElementById('login-error');
+const loginInfo    = document.getElementById('login-info');
 const btnPublish   = document.getElementById('btn-publish');
 const btnLogout    = document.getElementById('btn-logout');
 const topbarTitle  = document.getElementById('topbar-title');
@@ -119,6 +41,7 @@ const PANEL_TITLES = {
   about:       'About',
   services:    'Services',
   products:    'Products / Shop',
+  projects:    'Projects',
   training:    'Training Programs',
   faq:         'FAQ',
   contact:     'Contact Info',
@@ -137,38 +60,90 @@ function showToast(msg = 'Changes published!', success = true) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-/* ── Login ───────────────────────────────────────────────────── */
-async function attemptLogin() {
-  const val = loginPass.value.trim();
-  if (val === getAdminPwd()) {
-    loginError.classList.remove('show');
-    loginScreen.style.display = 'none';
-    app.classList.add('show');
-    loginPass.value = '';
-    // Try to merge cloud content before loading fields
-    try {
-      if (typeof loadContentFromCloud === 'function') {
-        const cloud = await loadContentFromCloud();
-        if (cloud) localStorage.setItem('besits_content', JSON.stringify(cloud));
-      }
-    } catch (_) {}
-    loadAllFields();
-    loadDashStats();
-  } else {
-    loginError.classList.add('show');
-    loginPass.select();
-  }
+/* ── Login (Firebase Auth) ───────────────────────────────────── */
+function loginMsg(el, text) {
+  loginError.classList.remove('show'); loginInfo.classList.remove('show');
+  if (!text) return;
+  el.textContent = text;
+  el.classList.add('show');
 }
 
-loginBtn.addEventListener('click', attemptLogin);
-loginPass.addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+function setLoginBusy(busy) {
+  loginBtn.disabled = busy;
+  loginBtn.innerHTML = busy ? '<i class="fas fa-spinner fa-spin"></i> Signing in…' : '<i class="fas fa-lock"></i> Sign In';
+}
 
-/* ── Logout ──────────────────────────────────────────────────── */
-btnLogout.addEventListener('click', () => {
+loginForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!loginEmail.value.trim() || !loginPass.value) {
+    loginMsg(loginError, 'Enter your email and password.');
+    return;
+  }
+  setLoginBusy(true);
+  loginMsg(null);
+  try {
+    await signIn(loginEmail.value, loginPass.value, document.getElementById('login-remember').checked);
+    // watchAuth below takes it from here
+  } catch (err) {
+    loginMsg(loginError, authMessage(err));
+    loginPass.select();
+    setLoginBusy(false);
+  }
+});
+
+document.getElementById('login-forgot').addEventListener('click', async () => {
+  const email = loginEmail.value.trim();
+  if (!email) { loginMsg(loginError, 'Type your email above, then click “Forgot password?” again.'); loginEmail.focus(); return; }
+  try {
+    await resetPassword(email);
+  } catch (err) {
+    if (err?.code !== 'auth/user-not-found') { loginMsg(loginError, authMessage(err)); return; }
+  }
+  // Same message either way, so the form doesn't reveal which emails exist.
+  loginMsg(loginInfo, `If ${email} has an admin account, a reset link is on its way. Check spam too.`);
+});
+
+async function enterDashboard(user) {
+  loginScreen.style.display = 'none';
+  app.classList.add('show');
+  loginPass.value = '';
+  setLoginBusy(false);
+  const who = document.getElementById('topbar-user');
+  if (who) who.textContent = user.email;
+  try {
+    loadedContent = await loadSiteContent();
+  } catch (err) {
+    showToast('Could not load saved content — showing defaults', false);
+  }
+  loadAllFields();
+  loadDashStats();
+}
+
+function showLogin() {
   app.classList.remove('show');
   loginScreen.style.display = '';
-  loginPass.value = '';
-  loginError.classList.remove('show');
+  setLoginBusy(false);
+}
+
+if (!isConfigured) {
+  loginMsg(loginError, 'Firebase is not configured yet. Add your project config to js/firebase-config.js (see docs/FIREBASE_SETUP.md).');
+  loginBtn.disabled = true;
+}
+
+watchAuth(async ({ user, isAdmin }) => {
+  if (user && isAdmin) return enterDashboard(user);
+  if (user && !isAdmin) {
+    await signOutAdmin();
+    loginMsg(loginError, `${user.email} is not an admin account. Ask the site owner to add it in Firebase (admins collection).`);
+  }
+  showLogin();
+});
+
+/* ── Logout ──────────────────────────────────────────────────── */
+btnLogout.addEventListener('click', async () => {
+  await signOutAdmin();
+  loadedContent = null;
+  loginMsg(null);
 });
 
 /* ── Panel navigation ────────────────────────────────────────── */
@@ -446,7 +421,6 @@ function collectContent() {
 /* ── Publish ─────────────────────────────────────────────────── */
 btnPublish.addEventListener('click', async () => {
   const data = collectContent();
-  saveContent(data);
   updateDashStat();
 
   btnPublish.classList.add('saving');
@@ -454,15 +428,14 @@ btnPublish.addEventListener('click', async () => {
   btnPublish.disabled = true;
 
   try {
-    if (typeof saveContentToCloud === 'function') {
-      await saveContentToCloud(data);
-    }
+    await saveSiteContent(data);
+    loadedContent = data;
     btnPublish.innerHTML = '<i class="fas fa-circle-check"></i> Published!';
-    showToast('Changes saved and synced to cloud!');
+    showToast('Changes published to the live site.');
   } catch (err) {
-    console.error('Cloud save error:', err);
-    btnPublish.innerHTML = '<i class="fas fa-circle-check"></i> Saved locally';
-    showToast('Saved locally (cloud sync failed)', false);
+    console.error('Publish error:', err);
+    btnPublish.innerHTML = '<i class="fas fa-circle-xmark"></i> Not saved';
+    showToast('Not saved: ' + (err.code === 'permission-denied' ? 'your account is not an admin.' : err.message), false);
   }
 
   setTimeout(() => {
@@ -472,49 +445,41 @@ btnPublish.addEventListener('click', async () => {
   }, 2500);
 });
 
-/* ── Password change ─────────────────────────────────────────── */
-document.getElementById('btn-change-pwd').addEventListener('click', () => {
+/* ── Password change (Firebase Auth, applies on every device) ── */
+document.getElementById('btn-change-pwd').addEventListener('click', async () => {
   const current = document.getElementById('pwd-current').value;
   const next    = document.getElementById('pwd-new').value;
   const confirm = document.getElementById('pwd-confirm').value;
   const msg     = document.getElementById('pwd-msg');
+  const fail = text => { msg.textContent = text; msg.style.color = 'var(--danger)'; };
 
-  if (current !== getAdminPwd()) {
-    msg.textContent = 'Incorrect current password.';
-    msg.style.color = 'var(--danger)';
-    return;
+  if (!current) return fail('Enter your current password.');
+  if (next.length < 8) return fail('New password must be at least 8 characters.');
+  if (next !== confirm) return fail('New passwords do not match.');
+
+  try {
+    await changePassword(current, next);
+  } catch (err) {
+    return fail(err.code === 'auth/invalid-credential' ? 'Current password is incorrect.' : authMessage(err));
   }
-  if (next.length < 6) {
-    msg.textContent = 'New password must be at least 6 characters.';
-    msg.style.color = 'var(--danger)';
-    return;
-  }
-  if (next !== confirm) {
-    msg.textContent = 'Passwords do not match.';
-    msg.style.color = 'var(--danger)';
-    return;
-  }
-  localStorage.setItem('besits_admin_pwd', next);
-  document.getElementById('pwd-current').value = '';
-  document.getElementById('pwd-new').value = '';
-  document.getElementById('pwd-confirm').value = '';
-  msg.textContent = 'Password updated successfully.';
+  ['pwd-current', 'pwd-new', 'pwd-confirm'].forEach(id => { document.getElementById(id).value = ''; });
+  msg.textContent = 'Password updated. Use the new password next time you sign in.';
   msg.style.color = 'var(--success)';
   showToast('Password updated!');
-  setTimeout(() => { msg.textContent = ''; }, 4000);
+  setTimeout(() => { msg.textContent = ''; }, 6000);
 });
 
 /* ── Reset to defaults ───────────────────────────────────────── */
 document.getElementById('btn-reset').addEventListener('click', async () => {
-  if (!confirm('Reset all site content to defaults? This cannot be undone.')) return;
-  localStorage.removeItem('besits_content');
+  if (!confirm('Reset all site content to defaults? This replaces what is live on the website.')) return;
   try {
-    if (typeof saveContentToCloud === 'function') {
-      await saveContentToCloud(DEFAULT_CONTENT);
-    }
-  } catch (_) {}
-  loadAllFields();
-  showToast('Content reset to defaults.');
+    await saveSiteContent(DEFAULT_CONTENT);
+    loadedContent = null;
+    loadAllFields();
+    showToast('Content reset to defaults.');
+  } catch (err) {
+    showToast('Reset failed: ' + err.message, false);
+  }
 });
 
 /* ── Dashboard stat counts ───────────────────────────────────── */
@@ -536,39 +501,37 @@ function v(id, val) {
   if (el) el.value = val ?? '';
 }
 function esc(str) {
-  return (str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-/* ── Dashboard live stats (submissions count) ─────────────────── */
+/* ── Dashboard live stats (submission counts) ────────────────── */
 async function loadDashStats() {
   const banner = document.getElementById('db-setup-banner');
   try {
-    const [contacts, trainings, newsletters] = await Promise.all([
-      typeof getContactSubmissions    === 'function' ? getContactSubmissions()    : [],
-      typeof getTrainingRegistrations === 'function' ? getTrainingRegistrations() : [],
-      typeof getNewsletterSignups     === 'function' ? getNewsletterSignups()     : []
+    const [contacts, trainings, newsletters, projects] = await Promise.all([
+      listCollection(COLLECTIONS.contact),
+      listCollection(COLLECTIONS.training),
+      listCollection(COLLECTIONS.newsletter),
+      listProjects().catch(() => null)
     ]);
     if (banner) banner.style.display = 'none';
-    const newMsgs = contacts.filter(r => r.status === 'new').length;
-    const el = document.getElementById('stat-submissions');
-    if (el) el.textContent = contacts.length + trainings.length;
-    const elNl = document.getElementById('stat-newsletter');
-    if (elNl) elNl.textContent = newsletters.length;
-    const elNew = document.getElementById('stat-new-msgs');
-    if (elNew) elNew.textContent = newMsgs;
+    const set = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
+    set('stat-submissions', contacts.length + trainings.length);
+    set('stat-newsletter', newsletters.length);
+    set('stat-new-msgs', contacts.filter(r => r.status === 'new').length);
+    set('stat-projects', projects ? projects.length : '—');
   } catch (err) {
-    if (banner && err.message && err.message.includes('schema cache')) {
-      banner.style.display = 'block';
-    }
+    console.error('Stats error:', err);
+    if (banner) banner.style.display = 'block';
   }
 }
 
-/* ── Submissions Panel ───────────────────────────────────────── */
+/* ── Submissions panel ───────────────────────────────────────── */
 let subsTab = 'contact';
+const PROGRAM_LABELS = { gps: 'GPS Tracking', fence: 'Electric Fencing' };
 
-function fmtDate(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
+function fmtDate(d) {
+  if (!d) return '—';
   return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) +
     ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
 }
@@ -579,8 +542,15 @@ function statusBadge(s) {
     pending:'#f59e0b', confirmed:'#3b82f6', completed:'#10b981',
     subscribed:'#10b981', unsubscribed:'#6b7280'
   };
-  return `<span style="background:${map[s]||'#666'};color:#fff;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase">${s}</span>`;
+  return `<span style="background:${map[s]||'#666'};color:#fff;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase">${esc(s)}</span>`;
 }
+
+const actBtn = (col, id, status, label) =>
+  `<button class="subs-btn" data-act="status" data-col="${col}" data-id="${esc(id)}" data-status="${status}">${label}</button>`;
+const delBtn = (col, id, label = 'Delete') =>
+  `<button class="subs-btn subs-del" data-act="delete" data-col="${col}" data-id="${esc(id)}">${label}</button>`;
+const emptyRow = (cols, text) =>
+  `<tr><td colspan="${cols}" style="text-align:center;color:rgba(255,255,255,0.3);padding:32px">${text}</td></tr>`;
 
 async function loadSubmissionsPanel() {
   const wrap = document.getElementById('subs-content');
@@ -588,16 +558,15 @@ async function loadSubmissionsPanel() {
   wrap.innerHTML = '<p style="color:rgba(255,255,255,0.4);padding:24px">Loading…</p>';
 
   try {
-    let rows = [];
     let html = '';
-
     if (subsTab === 'contact') {
-      rows = typeof getContactSubmissions === 'function' ? await getContactSubmissions() : [];
+      const col = COLLECTIONS.contact;
+      const rows = await listCollection(col);
       html = `<table class="subs-table">
         <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Subject</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>${rows.length ? rows.map(r => `
-          <tr id="row-${r.id}">
-            <td style="white-space:nowrap">${fmtDate(r.created_at)}</td>
+          <tr data-row="${esc(r.id)}">
+            <td style="white-space:nowrap">${fmtDate(r.createdAt)}</td>
             <td>${esc(r.name)}</td>
             <td><a href="mailto:${esc(r.email)}" style="color:var(--orange)">${esc(r.email)}</a></td>
             <td>${esc(r.phone||'—')}</td>
@@ -605,72 +574,75 @@ async function loadSubmissionsPanel() {
             <td style="max-width:220px;white-space:pre-wrap;word-break:break-word">${esc(r.message)}</td>
             <td>${statusBadge(r.status)}</td>
             <td style="white-space:nowrap">
-              ${r.status==='new'?`<button class="subs-btn" onclick="subsMark('contact_submissions','${r.id}','read')">Mark Read</button>`:''}
-              ${r.status!=='replied'?`<button class="subs-btn" onclick="subsMark('contact_submissions','${r.id}','replied')">Replied</button>`:''}
-              <button class="subs-btn subs-del" onclick="subsDel('contact_submissions','${r.id}')">Delete</button>
+              ${r.status==='new' ? actBtn(col, r.id, 'read', 'Mark Read') : ''}
+              ${r.status!=='replied' ? actBtn(col, r.id, 'replied', 'Replied') : ''}
+              ${delBtn(col, r.id)}
             </td>
-          </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:rgba(255,255,255,0.3);padding:32px">No messages yet.</td></tr>'}</tbody>
+          </tr>`).join('') : emptyRow(8, 'No messages yet.')}</tbody>
       </table>`;
 
     } else if (subsTab === 'training') {
-      rows = typeof getTrainingRegistrations === 'function' ? await getTrainingRegistrations() : [];
+      const col = COLLECTIONS.training;
+      const rows = await listCollection(col);
       html = `<table class="subs-table">
         <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Program</th><th>Pref. Date</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>${rows.length ? rows.map(r => `
-          <tr id="row-${r.id}">
-            <td style="white-space:nowrap">${fmtDate(r.created_at)}</td>
+          <tr data-row="${esc(r.id)}">
+            <td style="white-space:nowrap">${fmtDate(r.createdAt)}</td>
             <td>${esc(r.name)}</td>
             <td><a href="mailto:${esc(r.email)}" style="color:var(--orange)">${esc(r.email)}</a></td>
             <td>${esc(r.phone||'—')}</td>
-            <td><strong>${r.program==='gps'?'GPS Tracking':'Electric Fencing'}</strong></td>
-            <td>${r.preferred_date||'—'}</td>
+            <td><strong>${esc(PROGRAM_LABELS[r.program] || r.program || '—')}</strong></td>
+            <td>${esc(r.preferredDate||'—')}</td>
             <td style="max-width:160px;white-space:pre-wrap;word-break:break-word">${esc(r.message||'—')}</td>
             <td>${statusBadge(r.status)}</td>
             <td style="white-space:nowrap">
-              ${r.status==='pending'?`<button class="subs-btn" onclick="subsMark('training_registrations','${r.id}','confirmed')">Confirm</button>`:''}
-              ${r.status==='confirmed'?`<button class="subs-btn" onclick="subsMark('training_registrations','${r.id}','completed')">Complete</button>`:''}
-              <button class="subs-btn subs-del" onclick="subsDel('training_registrations','${r.id}')">Delete</button>
+              ${r.status==='pending' ? actBtn(col, r.id, 'confirmed', 'Confirm') : ''}
+              ${r.status==='confirmed' ? actBtn(col, r.id, 'completed', 'Complete') : ''}
+              ${delBtn(col, r.id)}
             </td>
-          </tr>`).join('') : '<tr><td colspan="9" style="text-align:center;color:rgba(255,255,255,0.3);padding:32px">No registrations yet.</td></tr>'}</tbody>
+          </tr>`).join('') : emptyRow(9, 'No registrations yet.')}</tbody>
       </table>`;
 
     } else {
-      rows = typeof getNewsletterSignups === 'function' ? await getNewsletterSignups() : [];
+      const col = COLLECTIONS.newsletter;
+      const rows = await listCollection(col);
       html = `<table class="subs-table">
         <thead><tr><th>Date</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>${rows.length ? rows.map(r => `
-          <tr id="row-${r.id}">
-            <td style="white-space:nowrap">${fmtDate(r.created_at)}</td>
+          <tr data-row="${esc(r.id)}">
+            <td style="white-space:nowrap">${fmtDate(r.createdAt)}</td>
             <td>${esc(r.email)}</td>
             <td>${statusBadge(r.status)}</td>
-            <td><button class="subs-btn subs-del" onclick="subsDel('newsletter_signups','${r.id}')">Remove</button></td>
-          </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,0.3);padding:32px">No subscribers yet.</td></tr>'}</tbody>
+            <td>${delBtn(col, r.id, 'Remove')}</td>
+          </tr>`).join('') : emptyRow(4, 'No subscribers yet.')}</tbody>
       </table>`;
     }
-
     wrap.innerHTML = html;
   } catch (err) {
-    wrap.innerHTML = `<p style="color:#ef4444;padding:24px">Error loading submissions: ${err.message}</p>`;
+    wrap.innerHTML = `<p style="color:#ef4444;padding:24px">Error loading submissions: ${esc(err.message)}</p>`;
   }
 }
 
-async function subsMark(table, id, status) {
+// Row actions (event delegation; no inline handlers)
+document.getElementById('subs-content')?.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const { act, col, id, status } = btn.dataset;
   try {
-    await markStatus(table, id, status);
-    loadSubmissionsPanel();
+    if (act === 'status') {
+      await setStatus(col, id, status);
+      loadSubmissionsPanel();
+    } else if (act === 'delete') {
+      if (!confirm('Delete this record permanently?')) return;
+      await deleteRecord(col, id);
+      btn.closest('tr')?.remove();
+    }
     loadDashStats();
-  } catch (err) { alert('Update failed: ' + err.message); }
-}
-
-async function subsDel(table, id) {
-  if (!confirm('Delete this record permanently?')) return;
-  try {
-    await deleteRecord(table, id);
-    const row = document.getElementById('row-' + id);
-    if (row) row.remove();
-    loadDashStats();
-  } catch (err) { alert('Delete failed: ' + err.message); }
-}
+  } catch (err) {
+    alert('Action failed: ' + err.message);
+  }
+});
 
 // Submissions tab switcher
 document.addEventListener('click', e => {
@@ -687,6 +659,172 @@ document.querySelectorAll('[data-panel]').forEach(el => {
   el.addEventListener('click', () => {
     const id = el.dataset.panel;
     if (id === 'submissions') loadSubmissionsPanel();
+    if (id === 'projects')    loadProjectsPanel();
     if (id === 'dashboard')   loadDashStats();
   });
+});
+
+/* ── Projects panel ──────────────────────────────────────────── */
+const PROJECT_CATS = {
+  cctv: 'CCTV', fence: 'Electric Fencing', gps: 'GPS Tracking', smart: 'Smart Home',
+  solar: 'Solar', it: 'IT / Networking', access: 'Access Control', training: 'Training', other: 'Other'
+};
+let projects = [];
+
+const projForm    = document.getElementById('proj-form');
+const projList    = document.getElementById('proj-list');
+const projFile    = document.getElementById('proj-file');
+const projImage   = document.getElementById('proj-image');
+const projPreview = document.getElementById('proj-preview');
+const projSave    = document.getElementById('proj-save');
+const projCancel  = document.getElementById('proj-cancel');
+
+// Only site-relative paths and http(s) URLs are accepted as images.
+function safeImage(url) {
+  const u = String(url || '').trim();
+  if (!u) return '';
+  if (/^https?:\/\//i.test(u)) return u;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith('//')) return ''; // other schemes
+  return u.replace(/^\/+/, '');
+}
+
+function showPreview() {
+  const src = safeImage(projImage.value);
+  projPreview.hidden = !src;
+  if (src) projPreview.querySelector('img').src = src;
+}
+projImage?.addEventListener('input', showPreview);
+
+// Upload placeholder until Storage (setup step 8) is switched on
+if (!storageEnabled && projFile) {
+  projFile.disabled = true;
+  document.getElementById('storage-notice').hidden = false;
+  document.getElementById('proj-file-hint').textContent = 'Available after Firebase Storage is enabled (setup step 8).';
+}
+
+function resetProjectForm() {
+  projForm.reset();
+  document.getElementById('proj-id').value = '';
+  document.getElementById('proj-order').value = projects.length
+    ? Math.max(...projects.map(p => +p.order || 0)) + 1 : 0;
+  document.getElementById('proj-form-title').textContent = 'Add a Project';
+  projCancel.hidden = true;
+  showPreview();
+}
+
+function fillProjectForm(p) {
+  v('proj-id', p.id);
+  v('proj-title', p.title);
+  v('proj-cat', p.category || 'other');
+  v('proj-location', p.location);
+  v('proj-date', p.date);
+  v('proj-summary', p.summary);
+  v('proj-image', p.image);
+  v('proj-order', p.order ?? 0);
+  document.getElementById('proj-published').checked = !!p.published;
+  document.getElementById('proj-form-title').textContent = 'Edit Project';
+  projCancel.hidden = false;
+  showPreview();
+  document.querySelector('.content-area').scrollTop = 0;
+}
+
+function renderProjects() {
+  if (!projects.length) {
+    projList.innerHTML = '<p class="field-hint">No projects yet. Add your first one above.</p>';
+    return;
+  }
+  projList.innerHTML = projects.map(p => {
+    const img = safeImage(p.image);
+    return `
+    <div class="proj-item">
+      ${img ? `<img class="proj-thumb" src="${esc(img)}" alt="" loading="lazy" />`
+            : '<div class="proj-thumb"><i class="fas fa-image"></i></div>'}
+      <div class="proj-meta">
+        <strong>${esc(p.title)}</strong>
+        <span>#${esc(p.order ?? 0)} · ${esc(PROJECT_CATS[p.category] || 'Other')}${p.location ? ' · ' + esc(p.location) : ''}</span>
+        <span class="proj-badge ${p.published ? 'on' : 'off'}">${p.published ? 'Live' : 'Hidden'}</span>
+      </div>
+      <div class="proj-actions">
+        <button class="subs-btn" data-proj="edit" data-id="${esc(p.id)}">Edit</button>
+        <button class="subs-btn" data-proj="toggle" data-id="${esc(p.id)}">${p.published ? 'Hide' : 'Show'}</button>
+        <button class="subs-btn subs-del" data-proj="delete" data-id="${esc(p.id)}">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadProjectsPanel() {
+  try {
+    projects = await listProjects();
+    renderProjects();
+    if (!document.getElementById('proj-id').value) resetProjectForm();
+  } catch (err) {
+    projList.innerHTML = `<p style="color:var(--danger)">Could not load projects: ${esc(err.message)}</p>`;
+  }
+}
+
+projForm?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = g('proj-title').trim();
+  if (!title) return showToast('Give the project a title.', false);
+
+  projSave.disabled = true;
+  projSave.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+  try {
+    let image = safeImage(g('proj-image'));
+    if (g('proj-image').trim() && !image) throw new Error('Image must be a site path (MEDIA/…) or an http(s) URL.');
+    const file = projFile?.files?.[0];
+    if (file) {
+      if (file.size > 8 * 1024 * 1024) throw new Error('Photo must be under 8 MB.');
+      image = await uploadProjectImage(file);
+    }
+    const id = g('proj-id') || undefined;
+    const previous = id && projects.find(p => p.id === id);
+    await saveProject({
+      id,
+      title:     title.slice(0, 120),
+      category:  g('proj-cat'),
+      location:  g('proj-location').trim().slice(0, 120),
+      date:      g('proj-date').trim().slice(0, 40),
+      summary:   g('proj-summary').trim().slice(0, 1000),
+      image,
+      order:     Number.parseInt(g('proj-order'), 10) || 0,
+      published: document.getElementById('proj-published').checked
+    });
+    if (previous?.image && previous.image !== image) deleteProjectImage(previous.image);
+    showToast(id ? 'Project updated.' : 'Project added.');
+    document.getElementById('proj-id').value = '';
+    await loadProjectsPanel();
+    resetProjectForm();
+  } catch (err) {
+    showToast('Not saved: ' + (err.code === 'permission-denied' ? 'your account is not an admin.' : err.message), false);
+  } finally {
+    projSave.disabled = false;
+    projSave.innerHTML = '<i class="fas fa-floppy-disk"></i> Save Project';
+  }
+});
+
+projCancel?.addEventListener('click', resetProjectForm);
+
+projList?.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-proj]');
+  if (!btn) return;
+  const p = projects.find(x => x.id === btn.dataset.id);
+  if (!p) return;
+  try {
+    if (btn.dataset.proj === 'edit') return fillProjectForm(p);
+    if (btn.dataset.proj === 'toggle') {
+      await saveProject({ id: p.id, published: !p.published });
+      showToast(p.published ? 'Project hidden from the site.' : 'Project is now live.');
+    } else if (btn.dataset.proj === 'delete') {
+      if (!confirm(`Delete “${p.title}”? This cannot be undone.`)) return;
+      await deleteProject(p.id);
+      if (p.image) deleteProjectImage(p.image);
+      if (g('proj-id') === p.id) resetProjectForm();
+      showToast('Project deleted.');
+    }
+    await loadProjectsPanel();
+  } catch (err) {
+    showToast('Action failed: ' + err.message, false);
+  }
 });

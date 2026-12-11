@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BESITS Admin Dashboard</title>
+  <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
@@ -15,15 +16,22 @@
 <!-- ══ LOGIN SCREEN ══════════════════════════════════════════════ -->
 <div class="login-screen" id="login-screen">
   <div class="login-glow"></div>
-  <div class="login-card">
+  <form class="login-card" id="login-form" novalidate>
     <img src="MEDIA/BESITS LOGO.png" alt="BESITS" class="login-logo" />
     <h1 class="login-title">Admin Dashboard</h1>
-    <p class="login-sub">Enter your password to access the site editor.</p>
+    <p class="login-sub" id="login-sub">Sign in with your admin account.</p>
+    <label class="login-label" for="login-email">Email</label>
+    <input class="login-input" type="email" id="login-email" autocomplete="username" placeholder="you@berntecho.com" required />
     <label class="login-label" for="login-pass">Password</label>
-    <input class="login-input" type="password" id="login-pass" placeholder="Enter password…" />
-    <button class="login-btn" id="login-btn"><i class="fas fa-lock"></i> Sign In</button>
-    <p class="login-error" id="login-error"><i class="fas fa-circle-xmark"></i> Incorrect password. Try again.</p>
-  </div>
+    <input class="login-input" type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password…" required />
+    <div class="login-row">
+      <label class="login-remember"><input type="checkbox" id="login-remember" checked /> Keep me signed in</label>
+      <button type="button" class="login-link" id="login-forgot">Forgot password?</button>
+    </div>
+    <button type="submit" class="login-btn" id="login-btn"><i class="fas fa-lock"></i> Sign In</button>
+    <p class="login-error" id="login-error" role="alert"></p>
+    <p class="login-info" id="login-info" role="status"></p>
+  </form>
 </div>
 
 <!-- ══ APP ════════════════════════════════════════════════════════ -->
@@ -50,6 +58,9 @@
       </div>
       <div class="snav-item" data-panel="products">
         <i class="fas fa-box"></i> Products / Shop
+      </div>
+      <div class="snav-item" data-panel="projects">
+        <i class="fas fa-images"></i> Projects
       </div>
       <div class="snav-item" data-panel="training">
         <i class="fas fa-graduation-cap"></i> Training
@@ -84,6 +95,7 @@
         <button class="btn-publish" id="btn-publish">
           <i class="fas fa-upload"></i> Save &amp; Publish
         </button>
+        <span class="topbar-user" id="topbar-user"></span>
         <button class="btn-logout" id="btn-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
       </div>
     </div>
@@ -96,14 +108,14 @@
         <h2 class="panel-title">Welcome Back</h2>
         <p class="panel-desc">BESITS site overview. Use the sidebar to edit any section and publish your changes.</p>
         <div id="db-setup-banner" style="display:none;background:rgba(232,89,26,0.12);border:1px solid rgba(232,89,26,0.35);border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:13.5px;line-height:1.6;">
-          <strong style="color:#e8591a"><i class="fas fa-triangle-exclamation"></i> Database not set up yet.</strong><br/>
-          Open <strong>Supabase → SQL Editor</strong>, paste the contents of <code style="background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:4px">supabase_setup.sql</code> from your project folder, and click <strong>Run</strong>. Then refresh this page.
+          <strong style="color:#e8591a"><i class="fas fa-triangle-exclamation"></i> Could not load submissions.</strong><br/>
+          <span id="db-setup-msg">Check that the Firestore rules from <code>firestore.rules</code> are published. See <code>docs/FIREBASE_SETUP.md</code>.</span>
         </div>
         <div class="dash-stats">
           <div class="dash-stat">
-            <div class="dash-stat-icon"><i class="fas fa-file-lines"></i></div>
-            <div class="dash-stat-num">7</div>
-            <div class="dash-stat-lbl">Pages</div>
+            <div class="dash-stat-icon"><i class="fas fa-images"></i></div>
+            <div class="dash-stat-num" id="stat-projects">—</div>
+            <div class="dash-stat-lbl">Projects</div>
           </div>
           <div class="dash-stat">
             <div class="dash-stat-icon"><i class="fas fa-box"></i></div>
@@ -137,7 +149,7 @@
           <div class="dash-quick-item" data-panel="contact"><i class="fas fa-phone"></i><span>Update Contact Info</span></div>
           <div class="dash-quick-item" data-panel="products"><i class="fas fa-box"></i><span>Manage Products</span></div>
           <div class="dash-quick-item" data-panel="training"><i class="fas fa-graduation-cap"></i><span>Training Prices &amp; Dates</span></div>
-          <div class="dash-quick-item" data-panel="faq"><i class="fas fa-circle-question"></i><span>Edit FAQ</span></div>
+          <div class="dash-quick-item" data-panel="projects"><i class="fas fa-images"></i><span>Add a Project</span></div>
           <div class="dash-quick-item" data-panel="settings"><i class="fas fa-gear"></i><span>Site Settings</span></div>
         </div>
       </div>
@@ -276,10 +288,77 @@
         </div>
       </div>
 
+      <!-- ── PROJECTS ── -->
+      <div class="panel" id="panel-projects">
+        <h2 class="panel-title">Projects</h2>
+        <p class="panel-desc">Sample jobs shown under “Featured Projects” on the Gallery page. Each project saves on its own with its Save button; you don’t need “Save &amp; Publish”.</p>
+
+        <div class="notice-banner" id="storage-notice" hidden>
+          <strong><i class="fas fa-circle-info"></i> Photo upload is not switched on yet.</strong>
+          It needs Firebase Storage (setup step 8, which needs billing). Until then, paste an image path such as
+          <code>MEDIA/work pics/128416.jpg</code> or a full image URL.
+        </div>
+
+        <div class="edit-card">
+          <div class="edit-card-title"><i class="fas fa-plus"></i> <span id="proj-form-title">Add a Project</span></div>
+          <form id="proj-form" autocomplete="off">
+            <input type="hidden" id="proj-id" />
+            <div class="field-row">
+              <div class="field-group"><label>Title *</label><input class="field-input" id="proj-title" maxlength="120" placeholder="16-camera CCTV for a warehouse" required /></div>
+              <div class="field-group"><label>Category</label>
+                <select class="field-select" id="proj-cat">
+                  <option value="cctv">CCTV</option>
+                  <option value="fence">Electric Fencing</option>
+                  <option value="gps">GPS Tracking</option>
+                  <option value="smart">Smart Home</option>
+                  <option value="solar">Solar</option>
+                  <option value="it">IT / Networking</option>
+                  <option value="access">Access Control</option>
+                  <option value="training">Training</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label>Location</label><input class="field-input" id="proj-location" maxlength="120" placeholder="Tema, Greater Accra" /></div>
+              <div class="field-group"><label>Completed</label><input class="field-input" id="proj-date" maxlength="40" placeholder="March 2026" /></div>
+            </div>
+            <div class="field-group"><label>Summary</label><textarea class="field-textarea" id="proj-summary" maxlength="1000" placeholder="What the client needed and what we installed…"></textarea></div>
+            <div class="field-group">
+              <label>Image path or URL</label>
+              <input class="field-input" id="proj-image" maxlength="500" placeholder="MEDIA/work pics/128416.jpg" />
+              <div class="proj-preview" id="proj-preview" hidden><img alt="" /></div>
+            </div>
+            <div class="field-group">
+              <label>Or upload a photo</label>
+              <input class="field-input" type="file" id="proj-file" accept="image/*" />
+              <p class="field-hint" id="proj-file-hint">JPG, PNG or WebP under 8 MB.</p>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label>Display order (lower shows first)</label><input class="field-input" type="number" id="proj-order" step="1" value="0" /></div>
+              <div class="field-group"><label>Visibility</label>
+                <label class="check-row"><input type="checkbox" id="proj-published" checked /> Show on the website</label>
+              </div>
+            </div>
+            <div class="proj-form-actions">
+              <button type="submit" class="btn-add-item" id="proj-save"><i class="fas fa-floppy-disk"></i> Save Project</button>
+              <button type="button" class="btn-add-item" id="proj-cancel" hidden><i class="fas fa-xmark"></i> Cancel edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="edit-card">
+          <div class="edit-card-title"><i class="fas fa-images"></i> Your Projects</div>
+          <div class="proj-list" id="proj-list">
+            <p class="field-hint">Loading…</p>
+          </div>
+        </div>
+      </div>
+
       <!-- ── SUBMISSIONS ── -->
       <div class="panel" id="panel-submissions">
         <h2 class="panel-title">Submissions</h2>
-        <p class="panel-desc">View contact messages, training registrations, and newsletter subscribers from your Supabase database.</p>
+        <p class="panel-desc">View contact messages, training registrations, and newsletter subscribers stored in Firebase.</p>
         <div class="subs-tabs">
           <button class="subs-tab-btn active" data-subs-tab="contact"><i class="fas fa-envelope"></i> Contact Messages</button>
           <button class="subs-tab-btn" data-subs-tab="training"><i class="fas fa-graduation-cap"></i> Training Registrations</button>
@@ -295,11 +374,12 @@
         <h2 class="panel-title">Settings</h2>
         <p class="panel-desc">Site-wide settings and admin password management.</p>
         <div class="edit-card">
-          <div class="edit-card-title"><i class="fas fa-lock"></i> Change Admin Password</div>
-          <div class="field-group"><label>Current Password</label><input class="field-input" type="password" id="pwd-current" /></div>
+          <div class="edit-card-title"><i class="fas fa-lock"></i> Change Your Password</div>
+          <p style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:14px">Changes the password for the account you are signed in with, on every device. Forgot it? Use “Forgot password?” on the sign-in screen.</p>
+          <div class="field-group"><label>Current Password</label><input class="field-input" type="password" id="pwd-current" autocomplete="current-password" /></div>
           <div class="field-row">
-            <div class="field-group"><label>New Password</label><input class="field-input" type="password" id="pwd-new" /></div>
-            <div class="field-group"><label>Confirm New Password</label><input class="field-input" type="password" id="pwd-confirm" /></div>
+            <div class="field-group"><label>New Password (min. 8 characters)</label><input class="field-input" type="password" id="pwd-new" autocomplete="new-password" /></div>
+            <div class="field-group"><label>Confirm New Password</label><input class="field-input" type="password" id="pwd-confirm" autocomplete="new-password" /></div>
           </div>
           <button class="btn-add-item" id="btn-change-pwd" style="margin-top:4px"><i class="fas fa-key"></i> Update Password</button>
           <p class="field-hint" id="pwd-msg" style="margin-top:10px"></p>
@@ -318,8 +398,7 @@
 <!-- Toast -->
 <div class="toast" id="toast"><i class="fas fa-circle-check"></i> <span id="toast-msg">Changes published!</span></div>
 
-<script src="js/supabase.min.js" defer></script>
-<script src="js/db.js" defer></script>
-<script src="js/admin.js" defer></script>
+<script src="js/site-defaults.js?v=3"></script>
+<script type="module" src="js/admin.js?v=3"></script>
 </body>
 </html>

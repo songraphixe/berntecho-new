@@ -1,6 +1,6 @@
 /**
  * gallery.js — BESITS Gallery page interactivity
- * Loads gallery items from Supabase; falls back to hardcoded defaults.
+ * Renders gallery items (hardcoded defaults; getGalleryItems() hook reserved for a future DB source).
  */
 
 (function () {
@@ -240,7 +240,7 @@
   });
 
   /* ─────────────────────────────────────────
-     Load from Supabase → merge → render
+     Load optional DB items → merge → render
   ───────────────────────────────────────── */
   async function loadGallery() {
     let dbImages = [], dbVideos = [];
@@ -258,7 +258,7 @@
         }
       }
     } catch(e) {
-      console.warn('[Gallery] Supabase load failed, using defaults:', e.message);
+      console.warn('[Gallery] DB load failed, using defaults:', e.message);
     }
 
     // Always merge DB items with local defaults so the gallery never goes blank.
@@ -278,4 +278,64 @@
     setTimeout(loadGallery, 200);
   });
 
+})();
+
+/* ─────────────────────────────────────────
+   Featured projects (added in the admin dashboard → Projects).
+   Stays hidden if Firebase is unavailable or nothing is published.
+───────────────────────────────────────── */
+(function () {
+  'use strict';
+
+  const section = document.getElementById('featured-projects');
+  const grid    = document.getElementById('proj-grid');
+  if (!section || !grid) return;
+
+  const CATS = {
+    cctv: 'CCTV', fence: 'Electric Fencing', gps: 'GPS Tracking', smart: 'Smart Home',
+    solar: 'Solar', it: 'IT / Networking', access: 'Access Control', training: 'Training', other: 'Project'
+  };
+
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function safeImage(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith('//')) return '';
+    return u.replace(/^\/+/, '');
+  }
+
+  function getDb() {
+    return new Promise((resolve, reject) => {
+      if (window.BESITS_DB) return resolve(window.BESITS_DB);
+      const t = setTimeout(() => reject(new Error('timeout')), 10000);
+      window.addEventListener('besits:db-ready', () => { clearTimeout(t); resolve(window.BESITS_DB); }, { once: true });
+    });
+  }
+
+  function card(p) {
+    const img  = safeImage(p.image);
+    const meta = [p.location, p.date].filter(Boolean).map(esc).join(' · ');
+    return `
+      <article class="proj-card">
+        ${img ? `<div class="proj-card-img"><img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" /></div>` : ''}
+        <div class="proj-card-body">
+          <span class="proj-card-cat">${esc(CATS[p.category] || CATS.other)}</span>
+          <h3>${esc(p.title)}</h3>
+          ${meta ? `<div class="proj-card-meta"><i class="fas fa-location-dot"></i> ${meta}</div>` : ''}
+          ${p.summary ? `<p>${esc(p.summary)}</p>` : ''}
+        </div>
+      </article>`;
+  }
+
+  getDb()
+    .then(db => (db.isConfigured ? db.loadPublishedProjects() : []))
+    .then(list => {
+      if (!list.length) return;
+      grid.innerHTML = list.map(card).join('');
+      section.hidden = false;
+    })
+    .catch(err => console.warn('Featured projects not loaded:', err.message));
 })();

@@ -6,92 +6,28 @@
 (function () {
   'use strict';
 
-  /* ── Supabase client (inline — avoids cross-file scope issues) ── */
-  const SUPA_URL = 'https://irsywbqghfrfdashnpqz.supabase.co';
-  const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyc3l3YnFnaGZyZmRhc2hucHF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNjE3ODQsImV4cCI6MjA5MDYzNzc4NH0.0j6CMv95ZaKh84ro4R7tqPTiaPhB4jb4i-F4io3W1Gw';
-  let _db = null;
-  try {
-    if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
-      _db = window.supabase.createClient(SUPA_URL, SUPA_KEY);
-    }
-  } catch (_) {}
-
-  function _dbReady() {
-    if (!_db) throw new Error('Database not available. Check your internet connection and refresh.');
-    return _db;
-  }
-
-  async function _submitContactForm(data) {
-    const { error } = await _dbReady().from('contact_submissions').insert({
-      name: data.name || null, phone: data.phone || null,
-      email: data.email || null, subject: data.subject || null, message: data.message || null
+  /* ── Firebase bridge ─────────────────────────────────────────
+     js/db.js (an ES module) sets window.BESITS_DB and fires
+     'besits:db-ready'. Wait for it, but never block the UI on it. */
+  function getDb(timeoutMs = 10000) {
+    return new Promise((resolve, reject) => {
+      if (window.BESITS_DB) return resolve(window.BESITS_DB);
+      const t = setTimeout(() => reject(new Error('Connection problem — please try again or WhatsApp us.')), timeoutMs);
+      window.addEventListener('besits:db-ready', () => { clearTimeout(t); resolve(window.BESITS_DB); }, { once: true });
     });
-    if (error) throw error;
   }
 
-  async function _submitTrainingForm(data) {
-    const { error } = await _dbReady().from('training_registrations').insert({
-      name: data.name || null, phone: data.phone || null,
-      email: data.email || null, program: data.program || null,
-      preferred_date: data.date || null, message: data.message || null
-    });
-    if (error) throw error;
-  }
-
-  async function _subscribeNewsletter(email) {
-    const { error } = await _dbReady()
-      .from('newsletter_signups')
-      .upsert({ email: email.toLowerCase().trim(), status: 'subscribed' }, { onConflict: 'email' });
-    if (error) throw error;
-  }
-
-  async function _loadContentFromCloud() {
-    const { data, error } = await _dbReady()
-      .from('site_content').select('content').eq('id', 1).maybeSingle();
-    if (error || !data) return null;
-    return data.content || null;
-  }
-
-  /* ── Default site content (CMS fallback) ───────────────────── */
-  const DEFAULT_CONTENT = {
-    hero: {
-      badge: "Ghana's #1 Security Company",
-      h1: "We Secure & Power",
-      words: ["CCTV Systems", "Smart Homes", "GPS Tracking", "Solar Power", "IT Networks"],
-      h3: "Across Ghana.",
-      sub: "Professional security installations, IT solutions, and certified training — trusted by 500+ homes and businesses since 2017.",
-      cta1Text: "Explore Services", cta1Href: "services.html",
-      cta2Text: "Get a Quote",      cta2Href: "contact.html",
-    },
-    contact: {
-      phone: "+233 243 543 893",
-      email: "support@berntecho.com",
-      address: "Afienya, Greater Accra, Ghana",
-      hoursWk: "8:00 AM – 6:00 PM",
-      hoursSat: "9:00 AM – 3:00 PM",
-    },
-    social: { facebook:"https://web.facebook.com/Berntechco/", instagram:"#", whatsapp:"233243543893", linkedin:"#" },
-    about: {
-      year: "2017", badgeLabel: "Founded in Ghana",
-      headline: "Ghana's Trusted Security & IT Partner Since 2017",
-      desc: "BESITS — Berntecho Electronic Security & IT Solutions — was founded with a simple but powerful goal: to make world-class security and IT accessible for every Ghanaian home and business.",
-      mission: "To provide accessible, world-class security and IT solutions that protect lives, assets, and businesses across Ghana — delivered with integrity, professionalism, and genuine care.",
-      vision: "To become West Africa's most trusted security and technology company — reducing crime, preventing losses, and building digital confidence across the region.",
-    },
-  };
+  const DEFAULT_CONTENT = window.BESITS_DEFAULTS || {};
+  let siteContent = null; // set once Firebase content loads
 
   function getContent() {
-    try {
-      const stored = localStorage.getItem('besits_content');
-      if (!stored) return DEFAULT_CONTENT;
-      const parsed = JSON.parse(stored);
-      return {
-        hero:    { ...DEFAULT_CONTENT.hero,    ...(parsed.hero    || {}) },
-        contact: { ...DEFAULT_CONTENT.contact, ...(parsed.contact || {}) },
-        social:  { ...DEFAULT_CONTENT.social,  ...(parsed.social  || {}) },
-        about:   { ...(DEFAULT_CONTENT.about  || {}), ...(parsed.about  || {}) },
-      };
-    } catch { return DEFAULT_CONTENT; }
+    const d = DEFAULT_CONTENT, p = siteContent || {};
+    return {
+      hero:    { ...(d.hero    || {}), ...(p.hero    || {}) },
+      contact: { ...(d.contact || {}), ...(p.contact || {}) },
+      social:  { ...(d.social  || {}), ...(p.social  || {}) },
+      about:   { ...(d.about   || {}), ...(p.about   || {}) },
+    };
   }
 
   /* ── DOM-ready init ─────────────────────────────────────────── */
@@ -110,19 +46,21 @@
     initForms();
     initNewsletter();
     initFloatBtns();
+    document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
     updateActiveNav();
   });
 
-  /* ── Apply CMS content (tries Supabase first, falls back to localStorage) ── */
+  /* ── Apply CMS content from Firebase (defaults shown until it loads) ── */
   async function applyContentFromCloud() {
-    let cloudContent = null;
-    try {
-      cloudContent = await _loadContentFromCloud();
-    } catch (_) {}
-    if (cloudContent) {
-      try { localStorage.setItem('besits_content', JSON.stringify(cloudContent)); } catch (_) {}
-    }
     applyContent();
+    try {
+      const api = await getDb();
+      if (!api.isConfigured) return;
+      siteContent = await api.loadSiteContent();
+      if (siteContent) applyContent();
+    } catch (err) {
+      console.warn('[BESITS] Site content not loaded:', err.message);
+    }
   }
 
   /* ── Apply CMS content ──────────────────────────────────────── */
@@ -441,10 +379,11 @@
 
         try {
           const isTraining = !!form.querySelector('[name="program"]');
+          const api = await getDb();
           if (isTraining) {
-            await _submitTrainingForm(data);
+            await api.submitTrainingForm(data);
           } else {
-            await _submitContactForm(data);
+            await api.submitContactForm(data);
           }
 
           if (btn) {
@@ -483,7 +422,7 @@
       form.addEventListener('submit', async e => {
         e.preventDefault();
         const input = form.querySelector('input[type="email"]');
-        const btn   = form.querySelector('button[type="submit"]');
+        const btn   = form.querySelector('button');
         if (!input || !input.value.trim()) return;
 
         const email  = input.value.trim();
@@ -491,7 +430,7 @@
         if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
 
         try {
-          await _subscribeNewsletter(email);
+          await (await getDb()).subscribeNewsletter(email);
           input.value = '';
           if (btn) {
             btn.innerHTML = '<i class="fas fa-check"></i>';
