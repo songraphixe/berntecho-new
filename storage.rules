@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // BESITS — Cloud Storage rules
-// Project photos are public to read; only admins (admins/{uid} in Firestore)
+// Dashboard photos (projects, products, blog, gallery) are public to read; only admins (admins/{uid} in Firestore)
 // can upload or delete, and only images under 8 MB.
 
 service firebase.storage {
@@ -12,12 +12,14 @@ service firebase.storage {
         && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
     }
 
-    match /projects/{file} {
-      allow read: if true;
-      allow create, update: if isAdmin()
+    // Folders used by the dashboard
+    match /{folder}/{file} {
+      allow read: if folder in ['projects', 'products', 'blog', 'gallery'];
+      allow create, update: if folder in ['projects', 'products', 'blog', 'gallery']
+                            && isAdmin()
                             && request.resource.size < 8 * 1024 * 1024
                             && request.resource.contentType.matches('image/.*');
-      allow delete: if isAdmin();
+      allow delete: if folder in ['projects', 'products', 'blog', 'gallery'] && isAdmin();
     }
 
     match /{everythingElse=**} {

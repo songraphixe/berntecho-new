@@ -78,6 +78,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ── Shop products, blog posts, gallery items ───────────────
+    match /products/{id} {
+      allow read: if resource.data.is_published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /blogPosts/{id} {
+      allow read: if resource.data.is_published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /galleryItems/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // ── Admin allow-list (managed in the Firebase Console only) ─
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;

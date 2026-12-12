@@ -39,6 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script>if(localStorage.getItem("besits-theme")==="light")document.documentElement.classList.add("light-mode");</script>
 
   <style>
     /* ── Blog-specific styles ── */
@@ -65,12 +66,12 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(232,89,26,0.3), rgba(0,0,0,0.6));
+      background: linear-gradient(135deg, rgba(208,82,21,0.3), rgba(0,0,0,0.6));
     }
 
     .blog-feat-body {
       padding: 52px 48px;
-      background: #0a0a0a;
+      background: var(--bg-1);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -85,9 +86,9 @@
       display: inline-block;
       padding: 5px 14px;
       border-radius: 9999px;
-      background: rgba(232,89,26,0.15);
-      border: 1px solid rgba(232,89,26,0.35);
-      color: #E8591A;
+      background: rgba(208,82,21,0.15);
+      border: 1px solid rgba(208,82,21,0.35);
+      color: #D05215;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.1em;
@@ -120,7 +121,7 @@
       flex-wrap: wrap;
     }
     .blog-feat-meta i {
-      color: #E8591A;
+      color: #D05215;
       margin-right: 6px;
     }
 
@@ -142,7 +143,7 @@
       cursor: pointer;
     }
     .blog-card:hover {
-      border-color: rgba(232,89,26,0.35);
+      border-color: rgba(208,82,21,0.35);
       transform: translateY(-6px);
       box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     }
@@ -189,7 +190,7 @@
       flex-wrap: wrap;
     }
     .blog-meta i {
-      color: #E8591A;
+      color: #D05215;
       margin-right: 4px;
     }
 
@@ -199,7 +200,7 @@
       gap: 6px;
       font-size: 13px;
       font-weight: 600;
-      color: #E8591A;
+      color: #D05215;
       margin-top: 18px;
       transition: gap 0.2s;
     }
@@ -233,7 +234,7 @@
       transition: border-color 0.25s;
     }
     .nl-cta-form input[type="email"]:focus {
-      border-color: rgba(232,89,26,0.5);
+      border-color: rgba(208,82,21,0.5);
     }
     .nl-cta-form input[type="email"]::placeholder {
       color: rgba(255,255,255,0.3);
@@ -275,8 +276,8 @@
       text-decoration: none;
     }
     .topic-pill:hover, .topic-pill.active {
-      background: #E8591A;
-      border-color: #E8591A;
+      background: #D05215;
+      border-color: #D05215;
       color: #fff;
     }
 
@@ -292,6 +293,46 @@
       .nl-cta-form input[type="email"] { min-width: 100%; }
       .nl-cta-form button { width: 100%; justify-content: center; }
     }
+
+    /* ── Light mode overrides ── */
+    html.light-mode .blog-feat-title  { color: rgba(0,0,0,0.88); }
+    html.light-mode .blog-feat-excerpt { color: rgba(0,0,0,0.55); }
+    html.light-mode .blog-feat-meta   { color: rgba(0,0,0,0.40); }
+
+    html.light-mode .blog-card {
+      background: #fff;
+      border-color: rgba(0,0,0,0.08);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    html.light-mode .blog-card:hover {
+      box-shadow: 0 8px 28px rgba(0,0,0,0.10) !important;
+      border-color: rgba(208,82,21,0.25);
+    }
+    html.light-mode .blog-title   { color: rgba(0,0,0,0.88); }
+    html.light-mode .blog-excerpt { color: rgba(0,0,0,0.55); }
+    html.light-mode .blog-meta    { color: rgba(0,0,0,0.40); }
+
+    html.light-mode .topic-pill {
+      border-color: rgba(0,0,0,0.12);
+      background: rgba(0,0,0,0.03);
+      color: rgba(0,0,0,0.62);
+    }
+    html.light-mode .topic-pill:hover,
+    html.light-mode .topic-pill.active {
+      background: #D05215;
+      border-color: #D05215;
+      color: #fff;
+    }
+
+    html.light-mode .nl-cta-form input[type="email"] {
+      border-color: rgba(0,0,0,0.15);
+      background: #fff;
+      color: rgba(0,0,0,0.85);
+    }
+    html.light-mode .nl-cta-form input[type="email"]::placeholder { color: rgba(0,0,0,0.35); }
+    html.light-mode .nl-divider { color: rgba(0,0,0,0.25); }
+    html.light-mode .nl-divider::before,
+    html.light-mode .nl-divider::after { background: rgba(0,0,0,0.10); }
   </style>
 </head>
 <body>
@@ -327,7 +368,7 @@
       <li><a href="contact.html"  class="nav-link">Contact</a></li>
     </ul>
     <a href="contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a>
-    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode" title="Toggle light/dark mode"><i class="fas fa-sun"></i></button><button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -361,50 +402,27 @@
 </section>
 
 <!-- ═══════════════════════════════════════════
-     FEATURED POST
+     FEATURED POST (dynamic)
 ═══════════════════════════════════════════ -->
-<section class="section section-dark">
+<section class="section section-dark" id="featured-section" style="display:none">
   <div class="container">
-
     <div class="s-head center reveal">
       <span class="s-tag"><i class="fas fa-circle-dot"></i> Editor's Pick</span>
       <h2 class="s-title">Featured <span>Article</span></h2>
     </div>
-
-    <div class="blog-featured reveal">
-      <!-- Image side -->
-      <div class="blog-feat-img" role="img" aria-label="CCTV security camera installation"></div>
-
-      <!-- Content side -->
-      <div class="blog-feat-body">
-        <span class="blog-cat">CCTV Systems</span>
-        <h2 class="blog-feat-title">5 Reasons Every Ghanaian Home Needs a CCTV System in 2025</h2>
-        <p class="blog-feat-excerpt">
-          Crime rates across Greater Accra have increased by 18% in recent years. A professionally installed CCTV system is no longer a luxury — it's a necessity. Here's why.
-        </p>
-        <div class="blog-feat-meta">
-          <span><i class="far fa-calendar"></i> March 15, 2025</span>
-          <span><i class="far fa-clock"></i> 5 min read</span>
-          <span><i class="far fa-user"></i> BESITS Team</span>
-        </div>
-        <a href="articles/cctv-5-reasons.html" class="btn btn-primary" style="align-self:flex-start; padding:14px 32px;">
-          Read Article <i class="fas fa-arrow-right" style="margin-left:8px;"></i>
-        </a>
-      </div>
-    </div>
-
+    <div class="blog-featured reveal" id="featured-post-wrap"></div>
   </div>
 </section>
 
 <!-- ═══════════════════════════════════════════
-     BLOG GRID
+     BLOG GRID (dynamic)
 ═══════════════════════════════════════════ -->
 <section class="section section-darker">
   <div class="container">
 
     <div class="s-head center reveal">
       <span class="s-tag"><i class="fas fa-circle-dot"></i> Latest Posts</span>
-      <h2 class="s-title">More <span>Articles</span></h2>
+      <h2 class="s-title" id="blog-grid-title">All <span>Articles</span></h2>
       <p class="s-sub">Browse security tips, product guides, and company updates from the BESITS team.</p>
     </div>
 
@@ -420,117 +438,17 @@
       <button class="topic-pill" data-filter="training">Training</button>
     </div>
 
-    <!-- Grid of 6 cards -->
-    <div class="blog-grid">
-
-      <!-- Card 1 — GPS Tracking -->
-      <div class="blog-card reveal d1" data-blog-cat="gps">
-        <div class="blog-img">
-          <img src="MEDIA/work pics/128416.jpg" alt="GPS fleet tracking dashboard" loading="lazy"/>
-        </div>
-        <div class="blog-body">
-          <span class="blog-cat">GPS Tracking</span>
-          <h3 class="blog-title">How GPS Fleet Tracking Saved One Accra Business GHS 12,000 Last Year</h3>
-          <p class="blog-excerpt">Fuel theft and unauthorized vehicle use were costing this logistics company thousands each month — until they switched to real-time GPS monitoring.</p>
-          <div class="blog-meta">
-            <span><i class="far fa-calendar"></i> Feb 28, 2025</span>
-            <span><i class="far fa-clock"></i> 4 min read</span>
-          </div>
-          <a href="articles/gps-fleet-tracking.html" class="blog-read-link">Read more <i class="fas fa-arrow-right"></i></a>
-        </div>
+    <div class="blog-grid" id="blog-grid">
+      <div style="grid-column:1/-1;text-align:center;padding:60px 0;color:rgba(255,255,255,0.25)">
+        <i class="fas fa-circle-notch fa-spin" style="font-size:28px;margin-bottom:14px;display:block"></i>
+        Loading articles…
       </div>
-
-      <!-- Card 2 — Electric Fencing -->
-      <div class="blog-card reveal d2" data-blog-cat="fence">
-        <div class="blog-img">
-          <img src="MEDIA/work pics/128422.jpg" alt="Electric fence installation" loading="lazy"/>
-        </div>
-        <div class="blog-body">
-          <span class="blog-cat">Electric Fencing</span>
-          <h3 class="blog-title">Electric Fence vs Barbed Wire: Which Is Right for Your Property?</h3>
-          <p class="blog-excerpt">Both options offer perimeter security, but they differ greatly in cost, deterrence, maintenance, and legality in Ghana. We break down the key differences.</p>
-          <div class="blog-meta">
-            <span><i class="far fa-calendar"></i> Feb 14, 2025</span>
-            <span><i class="far fa-clock"></i> 6 min read</span>
-          </div>
-          <a href="articles/electric-fence-vs-barbed-wire.html" class="blog-read-link">Read more <i class="fas fa-arrow-right"></i></a>
-        </div>
-      </div>
-
-      <!-- Card 3 — Training -->
-      <div class="blog-card reveal d3" data-blog-cat="training">
-        <div class="blog-img">
-          <img src="MEDIA/work pics/128498.jpg" alt="BESITS GPS technician training" loading="lazy"/>
-        </div>
-        <div class="blog-body">
-          <span class="blog-cat">Training</span>
-          <h3 class="blog-title">BESITS Launches New GPS Technician Certification Program</h3>
-          <p class="blog-excerpt">Our latest hands-on program equips young Ghanaians with practical skills in GPS tracking installation, configuration, and client support — in just 4 weeks.</p>
-          <div class="blog-meta">
-            <span><i class="far fa-calendar"></i> Jan 30, 2025</span>
-            <span><i class="far fa-clock"></i> 3 min read</span>
-          </div>
-          <a href="articles/gps-technician-program.html" class="blog-read-link">Read more <i class="fas fa-arrow-right"></i></a>
-        </div>
-      </div>
-
-      <!-- Card 4 — Smart Homes -->
-      <div class="blog-card reveal d4" data-blog-cat="smart">
-        <div class="blog-img">
-          <img src="MEDIA/work pics/128517.jpg" alt="Smart home automation" loading="lazy"/>
-        </div>
-        <div class="blog-body">
-          <span class="blog-cat">Smart Homes</span>
-          <h3 class="blog-title">Smart Home Automation: Transforming Living in Ghana</h3>
-          <p class="blog-excerpt">From remote-controlled gates to automated lighting and smart locks, Ghanaian homeowners are increasingly embracing connected living — and BESITS is leading the charge.</p>
-          <div class="blog-meta">
-            <span><i class="far fa-calendar"></i> Jan 18, 2025</span>
-            <span><i class="far fa-clock"></i> 7 min read</span>
-          </div>
-          <a href="articles/smart-home-automation.html" class="blog-read-link">Read more <i class="fas fa-arrow-right"></i></a>
-        </div>
-      </div>
-
-      <!-- Card 5 — Solar -->
-      <div class="blog-card reveal d5" data-blog-cat="solar">
-        <div class="blog-img">
-          <img src="MEDIA/work pics/128519.jpg" alt="Off-grid solar installation" loading="lazy"/>
-        </div>
-        <div class="blog-body">
-          <span class="blog-cat">Solar</span>
-          <h3 class="blog-title">Off-Grid Solar: The Ultimate Solution for Ghana's Power Cuts</h3>
-          <p class="blog-excerpt">Load-shedding is a reality for many Ghanaians. A well-designed off-grid solar system keeps your home and security devices running 24/7, regardless of ECG schedules.</p>
-          <div class="blog-meta">
-            <span><i class="far fa-calendar"></i> Jan 5, 2025</span>
-            <span><i class="far fa-clock"></i> 5 min read</span>
-          </div>
-          <a href="articles/offgrid-solar.html" class="blog-read-link">Read more <i class="fas fa-arrow-right"></i></a>
-        </div>
-      </div>
-
-      <!-- Card 6 — IT Services -->
-      <div class="blog-card reveal d6" data-blog-cat="it">
-        <div class="blog-img">
-          <img src="MEDIA/work pics/128530.jpg" alt="Network security for businesses" loading="lazy"/>
-        </div>
-        <div class="blog-body">
-          <span class="blog-cat">IT Services</span>
-          <h3 class="blog-title">Network Security Best Practices for Ghanaian SMEs</h3>
-          <p class="blog-excerpt">Cybercrime targeting small businesses in West Africa is rising fast. Here are the essential steps every Ghanaian SME should take to protect their data and networks.</p>
-          <div class="blog-meta">
-            <span><i class="far fa-calendar"></i> Dec 20, 2024</span>
-            <span><i class="far fa-clock"></i> 4 min read</span>
-          </div>
-          <a href="articles/network-security-smes.html" class="blog-read-link">Read more <i class="fas fa-arrow-right"></i></a>
-        </div>
-      </div>
-
-    </div><!-- /.blog-grid -->
+    </div>
 
     <!-- CTA to contact -->
-    <div style="text-align:center; margin-top:48px;" class="reveal">
-      <p style="color:rgba(255,255,255,0.4);font-size:14px;margin-bottom:20px;">Have a question or topic you'd like us to cover?</p>
-      <a href="contact.html" class="btn btn-primary" style="padding:14px 36px; font-size:15px; display:inline-flex; align-items:center; gap:10px;"><i class="fas fa-envelope"></i> Get in Touch</a>
+    <div style="text-align:center;margin-top:48px" class="reveal">
+      <p style="color:rgba(255,255,255,0.4);font-size:14px;margin-bottom:20px">Have a question or topic you'd like us to cover?</p>
+      <a href="contact.html" class="btn btn-primary" style="padding:14px 36px;font-size:15px;display:inline-flex;align-items:center;gap:10px"><i class="fas fa-envelope"></i> Get in Touch</a>
     </div>
 
   </div>
@@ -562,7 +480,7 @@
           <i class="fab fa-whatsapp" style="color:#25D366;"></i> Chat on WhatsApp
         </a>
         <a href="contact.html" class="btn-secondary" style="display:inline-flex; align-items:center; gap:8px;">
-          <i class="fas fa-envelope" style="color:#E8591A;"></i> Send Us a Message
+          <i class="fas fa-envelope" style="color:#D05215;"></i> Send Us a Message
         </a>
       </div>
 
@@ -630,20 +548,138 @@
   <button id="btn-top"    class="float-btn"><i class="fas fa-chevron-up"></i></button>
 </div>
 
-<script src="js/site-defaults.js?v=2" defer></script>
-<script src="js/main.js?v=2" defer></script>
-<script type="module" src="js/db.js?v=2"></script>
+<script src="js/site-defaults.js?v=3" defer></script>
+<script src="js/main.js?v=3" defer></script>
+<script type="module" src="js/db.js?v=3"></script>
 <script>
-  document.querySelectorAll('.topic-pill').forEach(pill => {
-    pill.addEventListener('click', () => {
-      document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
-      const filter = pill.dataset.filter;
-      document.querySelectorAll('.blog-card[data-blog-cat]').forEach(card => {
-        card.style.display = (filter === 'all' || card.dataset.blogCat === filter) ? '' : 'none';
-      });
-    });
+/* ── Blog dynamic loader ── */
+const CAT_LABELS = {
+  cctv:'CCTV', fence:'Electric Fencing', gps:'GPS Tracking',
+  smart:'Smart Homes', solar:'Solar', it:'IT Services',
+  training:'Training', general:'General'
+};
+
+// Static fallback articles (existing pages still work)
+const STATIC_ARTICLES = [
+  { slug:'cctv-5-reasons',           title:'5 Reasons Every Ghanaian Home Needs a CCTV System in 2025',  excerpt:'Crime rates across Greater Accra have increased by 18% in recent years. A professionally installed CCTV system is no longer a luxury — it\'s a necessity.',                                                     cover_url:'MEDIA/CCTV.jpg',             category:'cctv',     author:'BESITS Team', published_at:'2025-03-15', is_featured:true,  static_url:'articles/cctv-5-reasons.html' },
+  { slug:'gps-fleet-tracking',       title:'How GPS Fleet Tracking Saved One Accra Business GHS 12,000', excerpt:'Fuel theft and unauthorized vehicle use were costing this logistics company thousands each month — until they switched to real-time GPS monitoring.',                                                           cover_url:'MEDIA/work pics/128416.jpg', category:'gps',      author:'BESITS Team', published_at:'2025-02-28', is_featured:false, static_url:'articles/gps-fleet-tracking.html' },
+  { slug:'electric-fence-vs-barbed', title:'Electric Fence vs Barbed Wire: Which Is Right for Your Property?', excerpt:'Both options offer perimeter security, but they differ greatly in cost, deterrence, maintenance, and legality in Ghana.',                                                                               cover_url:'MEDIA/work pics/128422.jpg', category:'fence',    author:'BESITS Team', published_at:'2025-02-14', is_featured:false, static_url:'articles/electric-fence-vs-barbed-wire.html' },
+  { slug:'gps-technician-program',   title:'BESITS Launches New GPS Technician Certification Program',   excerpt:'Our latest hands-on program equips young Ghanaians with practical skills in GPS tracking installation and configuration.',                                                                                   cover_url:'MEDIA/work pics/128498.jpg', category:'training', author:'BESITS Team', published_at:'2025-01-30', is_featured:false, static_url:'articles/gps-technician-program.html' },
+  { slug:'smart-home-automation',    title:'Smart Home Automation: Transforming Living in Ghana',         excerpt:'From remote-controlled gates to automated lighting and smart locks, Ghanaian homeowners are increasingly embracing connected living.',                                                                      cover_url:'MEDIA/work pics/128517.jpg', category:'smart',    author:'BESITS Team', published_at:'2025-01-18', is_featured:false, static_url:'articles/smart-home-automation.html' },
+  { slug:'offgrid-solar',            title:'Off-Grid Solar: The Ultimate Solution for Ghana\'s Power Cuts', excerpt:'Load-shedding is a reality for many Ghanaians. A well-designed off-grid solar system keeps your home and devices running 24/7.',                                                                         cover_url:'MEDIA/work pics/128519.jpg', category:'solar',    author:'BESITS Team', published_at:'2025-01-05', is_featured:false, static_url:'articles/offgrid-solar.html' },
+  { slug:'network-security-smes',    title:'Network Security Best Practices for Ghanaian SMEs',           excerpt:'Cybercrime targeting small businesses in West Africa is rising fast. Here are the essential steps every Ghanaian SME should take to protect their data.',                                                   cover_url:'MEDIA/work pics/128530.jpg', category:'it',       author:'BESITS Team', published_at:'2024-12-20', is_featured:false, static_url:'articles/network-security-smes.html' },
+];
+
+let allBlogPosts = [];
+let blogFilter = 'all';
+
+function articleUrl(post) {
+  if (post.static_url) return post.static_url;
+  return 'article.html?slug=' + encodeURIComponent(post.slug);
+}
+
+function fmtBlogDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+}
+
+function renderFeatured(post) {
+  const sec  = document.getElementById('featured-section');
+  const wrap = document.getElementById('featured-post-wrap');
+  if (!post) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  wrap.innerHTML = `
+    <div class="blog-feat-img" style="${post.cover_url ? 'background-image:url('+JSON.stringify(post.cover_url)+')' : ''}" role="img" aria-label="${post.title}"></div>
+    <div class="blog-feat-body">
+      <span class="blog-cat">${CAT_LABELS[post.category] || post.category}</span>
+      <h2 class="blog-feat-title">${post.title}</h2>
+      <p class="blog-feat-excerpt">${post.excerpt || ''}</p>
+      <div class="blog-feat-meta">
+        <span><i class="far fa-calendar"></i> ${fmtBlogDate(post.published_at)}</span>
+        <span><i class="far fa-user"></i> ${post.author || 'BESITS Team'}</span>
+      </div>
+      <a href="${articleUrl(post)}" class="btn btn-primary" style="align-self:flex-start;padding:14px 32px">
+        Read Article <i class="fas fa-arrow-right" style="margin-left:8px"></i>
+      </a>
+    </div>`;
+}
+
+function renderGrid(posts) {
+  const grid = document.getElementById('blog-grid');
+  const filtered = blogFilter === 'all' ? posts : posts.filter(p => p.category === blogFilter);
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:rgba(255,255,255,0.25)">
+      <i class="fas fa-newspaper" style="font-size:36px;display:block;margin-bottom:12px"></i>
+      No articles in this category yet.
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((p, i) => `
+    <div class="blog-card reveal d${(i%6)+1}" data-blog-cat="${p.category}">
+      <div class="blog-img">
+        <img src="${p.cover_url || 'MEDIA/CCTV.jpg'}" alt="${p.title}" loading="lazy"
+          onerror="this.src='MEDIA/CCTV.jpg'" />
+      </div>
+      <div class="blog-body">
+        <span class="blog-cat">${CAT_LABELS[p.category] || p.category}</span>
+        <h3 class="blog-title">${p.title}</h3>
+        <p class="blog-excerpt">${p.excerpt || ''}</p>
+        <div class="blog-meta">
+          <span><i class="far fa-calendar"></i> ${fmtBlogDate(p.published_at)}</span>
+          <span><i class="far fa-user"></i> ${p.author || 'BESITS Team'}</span>
+        </div>
+        <a href="${articleUrl(p)}" class="blog-read-link">Read more <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>`).join('');
+
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
   });
+}
+
+async function loadBlog() {
+  try {
+    if (typeof getBlogPosts === 'function') {
+      const dbPosts = await getBlogPosts();
+      if (dbPosts && dbPosts.length > 0) {
+        // Merge: DB posts first, then any static articles not duplicated in DB
+        const dbSlugs = new Set(dbPosts.map(p => p.slug));
+        const extras  = STATIC_ARTICLES.filter(p => !dbSlugs.has(p.slug));
+        allBlogPosts  = [...dbPosts, ...extras];
+      } else {
+        allBlogPosts = STATIC_ARTICLES;
+      }
+    } else {
+      allBlogPosts = STATIC_ARTICLES;
+    }
+  } catch(e) {
+    allBlogPosts = STATIC_ARTICLES;
+  }
+
+  const featured   = allBlogPosts.find(p => p.is_featured);
+  const gridPosts  = allBlogPosts.filter(p => !p.is_featured);
+  renderFeatured(featured);
+  renderGrid(gridPosts);
+}
+
+// Filter pills
+document.querySelectorAll('.topic-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    blogFilter = pill.dataset.filter;
+    renderGrid(allBlogPosts.filter(p => !p.is_featured));
+  });
+});
+
+// Load on page ready (db.js loads async)
+window.addEventListener('DOMContentLoaded', () => {
+  // Wait a tick for db.js to initialise
+  setTimeout(loadBlog, 200);
+});
 </script>
 
 </body>

@@ -39,6 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script>if(localStorage.getItem("besits-theme")==="light")document.documentElement.classList.add("light-mode");</script>
 
   <style>
     /* ── Gallery-specific styles ── */
@@ -63,9 +64,9 @@
     }
     .gtab.active,
     .gtab:hover {
-      background: rgba(232,89,26,0.15);
-      border-color: rgba(232,89,26,0.4);
-      color: #E8591A;
+      background: rgba(208,82,21,0.15);
+      border-color: rgba(208,82,21,0.4);
+      color: #D05215;
     }
 
     /* Photo grid */
@@ -84,7 +85,7 @@
       border-radius: 12px;
       cursor: pointer;
       aspect-ratio: 1;
-      background: #111;
+      background: var(--bg-2);
     }
     .gallery-item img {
       width: 100%;
@@ -98,7 +99,7 @@
     .gallery-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(232,89,26,0.0);
+      background: rgba(208,82,21,0.0);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -155,8 +156,8 @@
       overflow: hidden;
       cursor: pointer;
       aspect-ratio: 16/9;
-      background: #111;
-      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--bg-2);
+      border: 1px solid var(--border-2);
     }
     .vid-thumb {
       width: 100%;
@@ -176,7 +177,7 @@
     .vid-play-btn i {
       font-size: 20px;
       color: #fff;
-      background: rgba(232,89,26,0.85);
+      background: rgba(208,82,21,0.85);
       width: 64px;
       height: 64px;
       border-radius: 50%;
@@ -189,9 +190,9 @@
       background: rgba(0,0,0,0.5);
     }
     .vid-card:hover .vid-play-btn i {
-      background: #E8591A;
+      background: #D05215;
       transform: scale(1.1);
-      box-shadow: 0 0 30px rgba(232,89,26,0.5);
+      box-shadow: 0 0 30px rgba(208,82,21,0.5);
     }
 
     /* Lightbox */
@@ -213,13 +214,19 @@
       border-radius: 12px;
       overflow: hidden;
     }
-    .lb-media img,
-    .lb-media video {
+    .lb-media img {
       max-width: 90vw;
       max-height: 85vh;
       object-fit: contain;
       display: block;
       border-radius: 12px;
+    }
+    .lb-media iframe {
+      width: min(90vw, 960px);
+      aspect-ratio: 16/9;
+      border: none;
+      border-radius: 12px;
+      display: block;
     }
     .lb-close {
       position: absolute;
@@ -239,7 +246,7 @@
       transition: all 0.2s;
     }
     .lb-close:hover {
-      background: rgba(232,89,26,0.8);
+      background: rgba(208,82,21,0.8);
     }
     .lb-prev,
     .lb-next {
@@ -263,7 +270,7 @@
     .lb-next { right: 20px; }
     .lb-prev:hover,
     .lb-next:hover {
-      background: rgba(232,89,26,0.8);
+      background: rgba(208,82,21,0.8);
     }
 
     /* Gallery CTA section */
@@ -285,7 +292,7 @@
       font-family: 'Poppins', sans-serif;
       font-size: clamp(28px, 4vw, 40px);
       font-weight: 800;
-      color: #E8591A;
+      color: #D05215;
       display: block;
     }
     .gallery-stat .stat-label {
@@ -293,6 +300,20 @@
       color: rgba(255,255,255,0.45);
       margin-top: 4px;
     }
+
+    /* Light mode overrides */
+    html.light-mode .gtab {
+      border-color: rgba(0,0,0,0.12);
+      background: rgba(0,0,0,0.03);
+      color: rgba(0,0,0,0.62);
+    }
+    html.light-mode .gtab.active,
+    html.light-mode .gtab:hover {
+      background: rgba(208,82,21,0.10);
+      border-color: rgba(208,82,21,0.35);
+      color: #D05215;
+    }
+    html.light-mode .gallery-stat .stat-label { color: rgba(0,0,0,0.50); }
   </style>
 </head>
 <body>
@@ -328,7 +349,7 @@
       <li><a href="contact.html"  class="nav-link">Contact</a></li>
     </ul>
     <a href="contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a>
-    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode" title="Toggle light/dark mode"><i class="fas fa-sun"></i></button><button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -392,101 +413,20 @@
       <button class="gtab active" data-filter="all">All Photos</button>
       <button class="gtab" data-filter="cctv">CCTV</button>
       <button class="gtab" data-filter="fence">Fencing</button>
+      <button class="gtab" data-filter="gps">GPS</button>
+      <button class="gtab" data-filter="smart">Smart Home</button>
+      <button class="gtab" data-filter="solar">Solar</button>
       <button class="gtab" data-filter="training">Training</button>
       <button class="gtab" data-filter="events">Events</button>
+      <button class="gtab" data-filter="general">General</button>
     </div>
 
-    <!-- Photo grid -->
+    <!-- Photo grid — filled dynamically by gallery.js -->
     <div class="gallery-grid">
-
-      <!-- CCTV — items 1–6 -->
-      <div class="gallery-item reveal d1" data-gcat="cctv">
-        <img src="MEDIA/work pics/128416.jpg" alt="CCTV installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
+      <div style="grid-column:1/-1;text-align:center;padding:48px 0;color:rgba(255,255,255,0.25)">
+        <i class="fas fa-circle-notch fa-spin" style="font-size:28px;display:block;margin-bottom:12px"></i>
+        Loading gallery…
       </div>
-      <div class="gallery-item reveal d2" data-gcat="cctv">
-        <img src="MEDIA/work pics/128417.jpg" alt="CCTV installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d3" data-gcat="cctv">
-        <img src="MEDIA/work pics/128418.jpg" alt="CCTV installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d4" data-gcat="cctv">
-        <img src="MEDIA/work pics/128420.jpg" alt="CCTV installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d5" data-gcat="cctv">
-        <img src="MEDIA/work pics/128421.jpg" alt="CCTV installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d6" data-gcat="cctv">
-        <img src="MEDIA/work pics/128422.jpg" alt="CCTV installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-
-      <!-- Fencing — items 7–10 -->
-      <div class="gallery-item reveal d1" data-gcat="fence">
-        <img src="MEDIA/work pics/128423.jpg" alt="Electric fencing installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d2" data-gcat="fence">
-        <img src="MEDIA/work pics/128425.jpg" alt="Electric fencing installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d3" data-gcat="fence">
-        <img src="MEDIA/work pics/128463.jpg" alt="Electric fencing installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d4" data-gcat="fence">
-        <img src="MEDIA/work pics/128465.jpg" alt="Electric fencing installation" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-
-      <!-- Training — items 11–14 -->
-      <div class="gallery-item reveal d1" data-gcat="training">
-        <img src="MEDIA/work pics/128498.jpg" alt="BESITS training session" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d2" data-gcat="training">
-        <img src="MEDIA/work pics/128506.jpg" alt="BESITS training session" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d3" data-gcat="training">
-        <img src="MEDIA/work pics/128510.jpg" alt="BESITS training session" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d4" data-gcat="training">
-        <img src="MEDIA/work pics/128516.jpg" alt="BESITS training session" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-
-      <!-- Events — items 15–20 -->
-      <div class="gallery-item reveal d1" data-gcat="events">
-        <img src="MEDIA/work pics/128517.jpg" alt="BESITS company event" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d2" data-gcat="events">
-        <img src="MEDIA/work pics/128518.jpg" alt="BESITS company event" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d3" data-gcat="events">
-        <img src="MEDIA/work pics/128519.jpg" alt="BESITS company event" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d4" data-gcat="events">
-        <img src="MEDIA/work pics/128530.jpg" alt="BESITS company event" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d5" data-gcat="events">
-        <img src="MEDIA/work pics/IMG_20260327_193521_329.jpg" alt="BESITS company event" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-      <div class="gallery-item reveal d6" data-gcat="events">
-        <img src="MEDIA/work pics/IMG_20260327_193549_846.jpg" alt="BESITS company event" loading="lazy"/>
-        <div class="gallery-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
-      </div>
-
     </div><!-- /.gallery-grid -->
 
     <!-- Quick stats strip -->
@@ -524,53 +464,12 @@
       <p class="s-sub">See our team in action — hover to preview, click to watch in full.</p>
     </div>
 
+    <!-- Video grid — filled dynamically by gallery.js -->
     <div class="video-grid">
-
-      <div class="vid-card reveal d1">
-        <video class="vid-thumb" src="MEDIA/New folder/20250322_113120.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
+      <div style="grid-column:1/-1;text-align:center;padding:40px 0;color:rgba(255,255,255,0.25)">
+        <i class="fas fa-circle-notch fa-spin" style="font-size:24px;display:block;margin-bottom:10px"></i>
+        Loading videos…
       </div>
-
-      <div class="vid-card reveal d2">
-        <video class="vid-thumb" src="MEDIA/New folder/20250322_144815.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
-      <div class="vid-card reveal d3">
-        <video class="vid-thumb" src="MEDIA/New folder/20250328_101322.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
-      <div class="vid-card reveal d4">
-        <video class="vid-thumb" src="MEDIA/New folder/20250405_112413.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
-      <div class="vid-card reveal d5">
-        <video class="vid-thumb" src="MEDIA/New folder/20250405_112436.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
-      <div class="vid-card reveal d6">
-        <video class="vid-thumb" src="MEDIA/New folder/video_2026-03-27_20-03-50.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
-      <div class="vid-card reveal d1">
-        <video class="vid-thumb" src="MEDIA/New folder/video_2026-03-27_20-05-58.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
-      <div class="vid-card reveal d2">
-        <video class="vid-thumb" src="MEDIA/New folder/video_2026-03-27_20-06-19.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
-      <div class="vid-card reveal d3">
-        <video class="vid-thumb" src="MEDIA/New folder/video_2026-03-27_20-06-30.mp4" muted loop playsinline preload="none" poster=""></video>
-        <div class="vid-play-btn"><i class="fas fa-play"></i></div>
-      </div>
-
     </div><!-- /.video-grid -->
 
   </div>

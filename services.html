@@ -37,11 +37,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script>if(localStorage.getItem("besits-theme")==="light")document.documentElement.classList.add("light-mode");</script>
 </head>
 <body>
 <div id="scroll-progress"></div>
 <div class="top-bar"><div class="container"><div class="top-bar-left"><div class="top-bar-item"><i class="fas fa-phone"></i><a href="tel:+233243543893">+233 243 543 893</a></div><div class="top-bar-item"><i class="fas fa-envelope"></i><a href="mailto:support@berntecho.com">support@berntecho.com</a></div><div class="top-bar-item"><i class="fas fa-location-dot"></i><span>Afienya, Ghana</span></div></div><div class="top-bar-right"><span>Anything IT, We fix it.</span></div></div></div>
-<nav class="navbar"><div class="container"><a href="index.html" class="navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a><ul class="navbar-nav"><li><a href="index.html" class="nav-link">Home</a></li><li><a href="about.html" class="nav-link">About</a></li><li><a href="services.html" class="nav-link active">Services</a></li><li><a href="shop.html" class="nav-link">Shop</a></li><li><a href="training.html" class="nav-link">Training</a></li><li><a href="gallery.html" class="nav-link">Gallery</a></li><li><a href="blog.html" class="nav-link">Blog</a></li><li><a href="faq.html" class="nav-link">FAQ</a></li><li><a href="contact.html" class="nav-link">Contact</a></li></ul><a href="contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a><button class="hamburger"><span></span><span></span><span></span></button></div></nav>
+<nav class="navbar"><div class="container"><a href="index.html" class="navbar-brand"><img src="MEDIA/BESITS FULL LOGO WHITE.png" alt="BESITS" /></a><ul class="navbar-nav"><li><a href="index.html" class="nav-link">Home</a></li><li><a href="about.html" class="nav-link">About</a></li><li><a href="services.html" class="nav-link active">Services</a></li><li><a href="shop.html" class="nav-link">Shop</a></li><li><a href="training.html" class="nav-link">Training</a></li><li><a href="gallery.html" class="nav-link">Gallery</a></li><li><a href="blog.html" class="nav-link">Blog</a></li><li><a href="faq.html" class="nav-link">FAQ</a></li><li><a href="contact.html" class="nav-link">Contact</a></li></ul><a href="contact.html" class="btn-nav navbar-cta">Get a Quote <i class="fas fa-arrow-right"></i></a><button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode"><i class="fas fa-sun"></i></button><button class="hamburger"><span></span><span></span><span></span></button></div></nav>
 <div class="mobile-nav"><button class="mnav-close"><i class="fas fa-xmark"></i></button><a href="index.html" class="nav-link">Home</a><a href="about.html" class="nav-link">About</a><a href="services.html" class="nav-link active">Services</a><a href="shop.html" class="nav-link">Shop</a><a href="training.html" class="nav-link">Training</a><a href="gallery.html" class="nav-link">Gallery</a><a href="blog.html" class="nav-link">Blog</a><a href="faq.html" class="nav-link">FAQ</a><a href="contact.html" class="nav-link">Contact</a><div class="navbar-cta"><a href="contact.html" class="btn-nav">Get a Quote <i class="fas fa-arrow-right"></i></a></div></div>
 
 <section class="page-hero page-hero-img" style="background-image:url('MEDIA/CCTV.jpg')">
@@ -58,59 +59,59 @@
     <div class="s-head center reveal"><span class="s-tag"><i class="fas fa-circle-dot"></i> Full Portfolio</span><h2 class="s-title">Everything You Need, <span>Under One Roof</span></h2><p class="s-sub">End-to-end security and IT — from consultation through installation, configuration, and ongoing support.</p></div>
     <div class="svc-full-grid">
 
-      <div class="svc-full-card reveal d1" data-tilt>
+      <div id="cctv" class="svc-full-card reveal d1" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/CCTV Starter Kit (4-Camera).jpg" alt="CCTV Installation" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>CCTV Installation</h3><p>HD and IP surveillance systems for homes and businesses. Remote viewing, motion alerts, DVR/NVR configuration, and cabling included.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>CCTV Installation</h3><p>HD and IP surveillance systems for homes and businesses. Remote viewing, motion alerts, DVR/NVR configuration, and cabling included.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20a%20CCTV%20Installation%20service.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
-      <div class="svc-full-card reveal d2" data-tilt>
+      <div id="fencing" class="svc-full-card reveal d2" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Electric Fencing.webp" alt="Electric Fencing" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>Electric Fencing</h3><p>High-voltage perimeter security with alarm integration. The most powerful deterrent for homes and commercial properties.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>Electric Fencing</h3><p>High-voltage perimeter security with alarm integration. The most powerful deterrent for homes and commercial properties.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20Electric%20Fencing%20installation.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
-      <div class="svc-full-card reveal d3" data-tilt>
+      <div id="gps" class="svc-full-card reveal d3" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/GPS Tracking.jpg" alt="GPS Tracking" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>GPS Tracking</h3><p>Real-time vehicle and asset tracking. Geo-fencing, speed alerts, driver behaviour monitoring, and full fleet management.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>GPS Tracking</h3><p>Real-time vehicle and asset tracking. Geo-fencing, speed alerts, driver behaviour monitoring, and full fleet management.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20GPS%20Tracking%20installation%20for%20my%20vehicle%2Fasset.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
-      <div class="svc-full-card reveal d1" data-tilt>
+      <div id="smart-home" class="svc-full-card reveal d1" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Smart Home Solutions.avif" alt="Smart Home Solutions" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>Smart Home Solutions</h3><p>Automate lighting, locks, cameras, and appliances — all controlled from your smartphone from anywhere in the world.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>Smart Home Solutions</h3><p>Automate lighting, locks, cameras, and appliances — all controlled from your smartphone from anywhere in the world.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20Smart%20Home%20Solutions%20installation.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
       <div class="svc-full-card reveal d2" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Gate Automation.webp" alt="Gate Automation" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>Gate Automation</h3><p>Automated sliding and swing gate systems with remote control, intercom, and access card integration.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>Gate Automation</h3><p>Automated sliding and swing gate systems with remote control, intercom, and access card integration.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20Gate%20Automation%20installation.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
-      <div class="svc-full-card reveal d3" data-tilt>
+      <div id="solar" class="svc-full-card reveal d3" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Solar Installation.jpg" alt="Solar Installation" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>Solar Installation</h3><p>Off-grid and hybrid solar power systems for homes and offices. Panel mounting, inverter setup, battery configuration, full commissioning.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>Solar Installation</h3><p>Off-grid and hybrid solar power systems for homes and offices. Panel mounting, inverter setup, battery configuration, full commissioning.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20a%20Solar%20Installation.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
       <div class="svc-full-card reveal d1" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Access Control.jpeg" alt="Access Control" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>Access Control</h3><p>Biometric fingerprint, RFID card, and PIN-based access systems with full audit logs. Control who enters your premises.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>Access Control</h3><p>Biometric fingerprint, RFID card, and PIN-based access systems with full audit logs. Control who enters your premises.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20Access%20Control%20installation.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
       <div class="svc-full-card reveal d2" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/POS Systems.jpeg" alt="POS Systems" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>POS Systems</h3><p>Point-of-sale hardware and software setup for retail, restaurants, and service businesses — includes staff training.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>POS Systems</h3><p>Point-of-sale hardware and software setup for retail, restaurants, and service businesses — includes staff training.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20a%20POS%20System%20setup.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
       <div class="svc-full-card reveal d3" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Intruder Detection.webp" alt="Intruder Detection" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>Intruder Detection</h3><p>Motion sensors, alarm panels, and siren systems that trigger instantly on unauthorized entry. 24/7 protection.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>Intruder Detection</h3><p>Motion sensors, alarm panels, and siren systems that trigger instantly on unauthorized entry. 24/7 protection.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20an%20Intruder%20Detection%20system.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
       <div class="svc-full-card reveal d1" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/Electrical Wiring.webp" alt="Electrical Wiring" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>Electrical Wiring</h3><p>Safe, code-compliant electrical installations for new builds and renovations, carried out by qualified electricians.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>Electrical Wiring</h3><p>Safe, code-compliant electrical installations for new builds and renovations, carried out by qualified electricians.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20an%20Electrical%20Wiring%20service.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
-      <div class="svc-full-card reveal d2" data-tilt>
+      <div id="it" class="svc-full-card reveal d2" data-tilt>
         <div class="svc-card-img"><img src="MEDIA/shop/CCTV CATEGORY/General IT Services.webp" alt="General IT Services" loading="lazy" /></div>
-        <div class="svc-card-body"><h3>General IT Services</h3><p>Networking, hardware repair, software setup, data recovery, and ongoing IT support for businesses of all sizes.</p><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a></div>
+        <div class="svc-card-body"><h3>General IT Services</h3><p>Networking, hardware repair, software setup, data recovery, and ongoing IT support for businesses of all sizes.</p><div class="svc-btns"><a href="contact.html" class="btn btn-primary btn-sm">Request Service <i class="fas fa-arrow-right"></i></a><a href="https://wa.me/233243543893?text=Hi%20BESITS!%20I%27d%20like%20to%20request%20General%20IT%20Services.%20Please%20share%20details%20and%20pricing.%20Thank%20you!" class="btn btn-wa btn-sm" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></div></div>
       </div>
 
     </div>
@@ -125,7 +126,7 @@
 <footer class="footer"><div class="container"><div class="footer-grid"><div><img src="MEDIA/BESITS LOGO.png" alt="BESITS" class="footer-logo" /><p class="footer-desc">Berntecho Electronic Security &amp; IT Solutions — Ghana's trusted partner since 2017.</p></div><div class="footer-col"><h5>Quick Links</h5><div class="footer-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="training.html">Training</a><a href="shop.html">Shop</a><a href="gallery.html">Gallery</a><a href="blog.html">Blog</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div></div><div class="footer-col"><h5>Contact</h5><div class="footer-ci"><i class="fas fa-phone"></i><a href="tel:+233243543893">+233 243 543 893</a></div><div class="footer-ci"><i class="fas fa-envelope"></i><a href="mailto:support@berntecho.com">support@berntecho.com</a></div><div class="footer-ci"><i class="fas fa-location-dot"></i><span>Afienya, Greater Accra, Ghana</span></div><div class="footer-ci"><i class="fas fa-clock"></i><span>Mon–Fri 8AM–6PM · Sat 9AM–3PM</span></div></div><div class="footer-col"><h5>Stay Connected</h5><div class="socials"><a href="#" class="social"><i class="fab fa-facebook-f"></i></a><a href="#" class="social"><i class="fab fa-instagram"></i></a><a href="https://wa.me/233243543893" class="social"><i class="fab fa-whatsapp"></i></a><a href="#" class="social"><i class="fab fa-linkedin-in"></i></a></div><p class="nl-label">Get updates:</p><form class="nl-form" onsubmit="return false;"><input type="email" placeholder="Your email" /><button><i class="fas fa-paper-plane"></i></button></form></div></div></div><div class="footer-bottom"><div class="container">&copy; <span class="js-year">2026</span> BESITS — Berntecho Electronic Security &amp; IT Solutions. All rights reserved. &nbsp;·&nbsp; <a href="terms.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a></div></div></footer>
 <a href="https://wa.me/233243543893" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
 <div class="float-btns"><button id="btn-bottom" class="float-btn"><i class="fas fa-chevron-down"></i></button><button id="btn-top" class="float-btn"><i class="fas fa-chevron-up"></i></button></div>
-<script src="js/site-defaults.js?v=2" defer></script>
-<script src="js/main.js?v=2" defer></script>
-<script type="module" src="js/db.js?v=2"></script>
+<script src="js/site-defaults.js?v=3" defer></script>
+<script src="js/main.js?v=3" defer></script>
+<script type="module" src="js/db.js?v=3"></script>
 </body></html>

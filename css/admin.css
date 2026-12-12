@@ -25,8 +25,8 @@ input, select, textarea { font-family: inherit; }
   --glass-2: rgba(255,255,255,0.07);
   --border:  rgba(255,255,255,0.08);
   --border-2:rgba(255,255,255,0.14);
-  --orange:  #E8591A;
-  --orange-2:#F97316;
+  --orange:  #D05215;
+  --orange-2:#E06222;
   --text:    rgba(255,255,255,0.9);
   --text-2:  rgba(255,255,255,0.55);
   --text-3:  rgba(255,255,255,0.3);

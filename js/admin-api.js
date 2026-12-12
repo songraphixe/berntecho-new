@@ -10,7 +10,7 @@ import { app, db, isConfigured } from './db.js';
 import { STORAGE_ENABLED } from './firebase-config.js';
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, orderBy, serverTimestamp
+  query, orderBy, where, serverTimestamp, writeBatch
 } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
@@ -145,13 +145,27 @@ async function storageSdk() {
   return { ...sdk, storage: sdk.getStorage(need(app)) };
 }
 
-/* Uploads an image under projects/ and returns its public URL. */
-export async function uploadProjectImage(file) {
+/* Uploads an image to <folder>/ and returns its public URL.
+   Folders allowed by storage.rules: projects, products, blog, gallery. */
+async function uploadImage(folder, file) {
   const { storage, ref, uploadBytes, getDownloadURL } = await storageSdk();
+  if (!/^image\//.test(file.type)) throw new Error('Only image files can be uploaded.');
+  if (file.size > 8 * 1024 * 1024) throw new Error('Images must be under 8 MB.');
   const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
-  const r = ref(storage, `projects/${Date.now()}-${safe}`);
+  const r = ref(storage, `${folder}/${Date.now()}-${safe}`);
   await uploadBytes(r, file, { contentType: file.type, cacheControl: 'public, max-age=31536000' });
   return getDownloadURL(r);
+}
+
+export function uploadProjectImage(file) {
+  return uploadImage('projects', file);
+}
+
+/* Same signature as the old Supabase helper: uploadFile(bucket, path, file).
+   The bucket is ignored; the first folder of the path picks the folder. */
+export function uploadFile(_bucket, path, file) {
+  const folder = String(path || '').split('/')[0];
+  return uploadImage(['products', 'blog', 'gallery'].includes(folder) ? folder : 'gallery', file);
 }
 
 /* Deletes an uploaded photo. Local MEDIA/ paths and other URLs are left alone. */
@@ -161,4 +175,65 @@ export async function deleteProjectImage(url) {
     const { storage, ref, deleteObject } = await storageSdk();
     await deleteObject(ref(storage, url));
   } catch (_) { /* already gone */ }
+}
+
+/* ── Shop products (collection: products, doc id = product id) ─ */
+const rowsOf = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+const productId = id => String(id || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+
+export async function getAllProducts() {
+  return rowsOf(await getDocs(query(collection(need(db), 'products'), orderBy('sort_order', 'asc'))));
+}
+
+/* Saves the whole list in one batch: an all-or-nothing publish. */
+export async function upsertProducts(products) {
+  const batch = writeBatch(need(db));
+  for (const p of products) {
+    const id = productId(p.id || p.name) || `prod-${Date.now()}`;
+    const { id: _ignored, created_at, updated_at, ...data } = p;
+    batch.set(doc(db, 'products', id), { ...data, updatedAt: serverTimestamp() });
+  }
+  await batch.commit();
+}
+
+export function deleteProduct(id) {
+  return deleteDoc(doc(need(db), 'products', productId(id)));
+}
+
+/* ── Blog posts (collection: blogPosts) ───────────────────────── */
+/* Admin sees drafts too, and gets the full body for editing. */
+export async function getAllBlogPosts() {
+  return rowsOf(await getDocs(query(collection(need(db), 'blogPosts'), orderBy('published_at', 'desc'))));
+}
+
+export async function upsertBlogPost(post) {
+  const { id, ...data } = post;
+  const clash = await getDocs(query(collection(need(db), 'blogPosts'), where('slug', '==', data.slug)));
+  if (clash.docs.some(d => d.id !== id)) throw new Error('Another article already uses that URL slug.');
+  data.updatedAt = serverTimestamp();
+  if (id) {
+    await setDoc(doc(db, 'blogPosts', id), data, { merge: true });
+    return { id, ...data };
+  }
+  data.createdAt = serverTimestamp();
+  const created = await addDoc(collection(db, 'blogPosts'), data);
+  return { id: created.id, ...data };
+}
+
+export function deleteBlogPost(id) {
+  return deleteDoc(doc(need(db), 'blogPosts', id));
+}
+
+/* ── Gallery items (collection: galleryItems) ─────────────────── */
+export async function getGalleryItems() {
+  return rowsOf(await getDocs(query(collection(need(db), 'galleryItems'), orderBy('sort_order', 'asc'))));
+}
+
+export async function addGalleryItem(item) {
+  const created = await addDoc(collection(need(db), 'galleryItems'), { ...item, createdAt: serverTimestamp() });
+  return { id: created.id, ...item };
+}
+
+export function deleteGalleryItem(id) {
+  return deleteDoc(doc(need(db), 'galleryItems', id));
 }

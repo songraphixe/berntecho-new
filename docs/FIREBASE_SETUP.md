@@ -36,15 +36,22 @@ Allow about 30 minutes. Do the steps in order. You need a Google account that wi
 
 What the rules allow:
 - Visitors can only **submit** the contact, training and newsletter forms. Each field is checked for length and format.
-- Visitors can **read** site content and *published* projects.
+- Visitors can **read** site content, the gallery, and *published* projects, shop products and blog posts.
 - Only admin accounts can read submissions or change anything.
 
-## 5. Add the index for the projects list
+## 5. Add the indexes for the lists
 
-1. In Firestore open **Indexes → Composite → Create index**.
-2. Collection ID: `projects`.
-3. Fields: `published` **Ascending**, then `order` **Ascending**. Query scope: **Collection**.
-4. Click **Create**. It takes a few minutes to build.
+In Firestore open **Indexes → Composite → Create index** and create these three, one at a time. Query scope: **Collection** for each.
+
+| Collection ID | Field 1 | Field 2 |
+|---|---|---|
+| `projects` | `published` Ascending | `order` Ascending |
+| `products` | `is_published` Ascending | `sort_order` Ascending |
+| `blogPosts` | `is_published` Ascending | `published_at` **Descending** |
+
+Each takes a few minutes to build. Until an index is ready, that list falls back to the built-in content (shop and blog) or stays hidden (projects).
+
+> **Already did steps 4–5 before the shop/blog/gallery update?** Publish [`firestore.rules`](../firestore.rules) again (it now covers products, blog posts and gallery items), and add the `products` and `blogPosts` indexes above.
 
 ## 6. Turn on admin login
 
@@ -84,9 +91,9 @@ Cloud Storage needs the **Blaze (pay-as-you-go)** plan. Usage at this site's siz
 3. Go to **Build → Storage → Get started**. Choose **production mode** and the same region as Firestore.
 4. On the **Rules** tab, replace everything with the contents of [`storage.rules`](../storage.rules), then click **Publish**.
 
-5. Open [`js/firebase-config.js`](../js/firebase-config.js), change `STORAGE_ENABLED = false` to `STORAGE_ENABLED = true`, and redeploy. The **Upload a photo** field in **Dashboard → Projects** then switches on.
+5. Open [`js/firebase-config.js`](../js/firebase-config.js), change `STORAGE_ENABLED = false` to `STORAGE_ENABLED = true`, and redeploy. Photo upload then switches on everywhere in the dashboard: Projects, Products, Blog cover images and Gallery.
 
-**Skipping this step for now?** That's fine. The site ships with `STORAGE_ENABLED = false`. Everything else works, and projects use an image path or URL in place of an upload:
+**Skipping this step for now?** That's fine. The site ships with `STORAGE_ENABLED = false`. Everything else works. Wherever the dashboard would upload a photo (Projects, Products, Blog cover, Gallery), it asks for an image path or link instead:
 - a photo already on the site, such as `MEDIA/work pics/128416.jpg` (add new photos to `MEDIA/work pics/` and redeploy), or
 - a full `https://…` image link.
 
@@ -99,7 +106,10 @@ Come back to this step whenever billing is linked. Existing projects keep workin
 3. Open `/admin` and sign in with the account from step 6. Check that the message shows under **Submissions**.
 4. Edit something small, for example the phone number under Contact Info, and click **Save & Publish**. Reload the public site and confirm the change shows.
 5. Test **Forgot password?** on the login screen and confirm the email arrives.
-6. **Add a sample project.** In the dashboard open **Projects**, fill in a title, category and summary, set the image to `MEDIA/work pics/128416.jpg`, leave **Show on the website** ticked, and click **Save Project**. Open `/gallery`: it appears under **Featured Projects** at the top. Click **Hide** in the dashboard and it disappears on the next reload. The Featured Projects section stays hidden while no projects are live.
+6. **Shop products.** Open **Products / Shop**. The first time, click **Import Default Products**, then edit and click **Save & Publish**. Check `/shop` shows your changes.
+7. **Blog.** Open **Blog / Articles → New Article**, write a short test post, and save. It appears on `/blog`, and opens at `/article?slug=…`. Untick **Published** to keep it as a draft.
+8. **Gallery.** Open **Gallery → Add Photo**, enter `MEDIA/work pics/128417.jpg`, and check it appears first on `/gallery`.
+9. **Add a sample project.** In the dashboard open **Projects**, fill in a title, category and summary, set the image to `MEDIA/work pics/128416.jpg`, leave **Show on the website** ticked, and click **Save Project**. Open `/gallery`: it appears under **Featured Projects** at the top. Click **Hide** in the dashboard and it disappears on the next reload. The Featured Projects section stays hidden while no projects are live.
 
 Optional: the rules can also be deployed from the command line:
 ```bash

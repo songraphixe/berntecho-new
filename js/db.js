@@ -11,7 +11,7 @@ import { FIREBASE_CONFIG } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
 import {
   getFirestore, collection, addDoc, doc, setDoc, getDoc, getDocs,
-  query, where, orderBy, serverTimestamp
+  query, where, orderBy, limit, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
 
 export const isConfigured = !String(FIREBASE_CONFIG.apiKey).startsWith('REPLACE');
@@ -90,6 +90,32 @@ export async function loadPublishedProjects() {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
+/* ── Shop products, blog posts, gallery items ─────────────────
+   Edited in the admin dashboard. Field names (is_published,
+   sort_order, cover_url…) match what shop.html, blog.html,
+   article.html and gallery.js already expect. */
+const rows = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+export async function getProducts() {
+  return rows(await getDocs(query(collection(ready(), 'products'),
+    where('is_published', '==', true), orderBy('sort_order', 'asc'))));
+}
+
+export async function getBlogPosts() {
+  return rows(await getDocs(query(collection(ready(), 'blogPosts'),
+    where('is_published', '==', true), orderBy('published_at', 'desc'))));
+}
+
+export async function getBlogPost(slug) {
+  const snap = await getDocs(query(collection(ready(), 'blogPosts'),
+    where('slug', '==', String(slug)), where('is_published', '==', true), limit(1)));
+  return snap.empty ? null : rows(snap)[0];
+}
+
+export async function getGalleryItems() {
+  return rows(await getDocs(query(collection(ready(), 'galleryItems'), orderBy('sort_order', 'asc'))));
+}
+
 /* ── Bridge for classic (non-module) scripts ─────────────────── */
 window.BESITS_DB = {
   isConfigured,
@@ -97,6 +123,12 @@ window.BESITS_DB = {
   submitTrainingForm,
   subscribeNewsletter,
   loadSiteContent,
-  loadPublishedProjects
+  loadPublishedProjects,
+  getProducts,
+  getBlogPosts,
+  getBlogPost,
+  getGalleryItems
 };
+// shop.html, blog.html, article.html and gallery.js call these by name.
+Object.assign(window, { getProducts, getBlogPosts, getBlogPost, getGalleryItems });
 window.dispatchEvent(new Event('besits:db-ready'));

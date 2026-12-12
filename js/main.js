@@ -48,6 +48,7 @@
     initFloatBtns();
     document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
     updateActiveNav();
+    initThemeToggle();
   });
 
   /* ── Apply CMS content from Firebase (defaults shown until it loads) ── */
@@ -181,7 +182,7 @@
         this.alpha = Math.random() * 0.5 + 0.1;
         // Orange or white
         this.color = Math.random() > 0.7
-          ? `rgba(232,89,26,${this.alpha})`
+          ? `rgba(208,82,21,${this.alpha})`
           : `rgba(255,255,255,${this.alpha * 0.6})`;
       }
       update() {
@@ -282,7 +283,7 @@
         const x = (e.clientX - r.left) / r.width  - 0.5;
         const y = (e.clientY - r.top)  / r.height - 0.5;
         card.style.transform = `perspective(800px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateZ(8px)`;
-        card.style.boxShadow = `${-x * 20}px ${-y * 20}px 40px rgba(0,0,0,0.4), 0 0 30px rgba(232,89,26,0.08)`;
+        card.style.boxShadow = `${-x * 20}px ${-y * 20}px 40px rgba(0,0,0,0.4), 0 0 30px rgba(208,82,21,0.08)`;
       });
       card.addEventListener('mouseleave', () => {
         card.style.transform = '';
@@ -454,6 +455,53 @@
           }
         }
       });
+    });
+  }
+
+  /* ── Light / Dark Mode Toggle ───────────────────────────────── */
+  function initThemeToggle() {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    const html        = document.documentElement;
+    const STORAGE_KEY = 'besits-theme';
+
+    const ICON_SUN  = '<i class="fas fa-sun"></i>';
+    const ICON_MOON = '<i class="fas fa-moon"></i>';
+
+    const logoImg = document.querySelector('.navbar-brand img, [class*="navbar-brand"] img');
+
+    function swapLogo(mode) {
+      if (!logoImg) return;
+      // Derive base path from the original src (always set on the img tag in HTML)
+      const src = logoImg.getAttribute('src') || '';
+      const base = src.includes('../MEDIA/') ? '../MEDIA/' : 'MEDIA/';
+      logoImg.src = mode === 'light'
+        ? base + 'FULL LOGO.png'
+        : base + 'BESITS FULL LOGO WHITE.png';
+    }
+
+    function applyTheme(mode, save) {
+      if (mode === 'light') {
+        html.classList.add('light-mode');
+      } else {
+        html.classList.remove('light-mode');
+      }
+      swapLogo(mode);
+      btn.innerHTML = mode === 'light' ? ICON_MOON : ICON_SUN;
+      btn.title     = mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+      if (save) localStorage.setItem(STORAGE_KEY, mode);
+    }
+
+    // Load saved preference (default: dark) — also swaps logo on initial load
+    const saved = localStorage.getItem(STORAGE_KEY) || 'dark';
+    applyTheme(saved, false);
+    // Ensure logo is correct even if page was already in light-mode via no-flash script
+    swapLogo(saved);
+
+    btn.addEventListener('click', () => {
+      const current = localStorage.getItem(STORAGE_KEY) || 'dark';
+      applyTheme(current === 'light' ? 'dark' : 'light', true);
     });
   }
 

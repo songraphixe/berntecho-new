@@ -429,3 +429,16 @@ Items that need client input before the site can go live:
 ---
 
 *Plan version 1.0 — Ready for build.*
+
+VIDEO EMBEDS
+1.
+<div style="position:relative;aspect-ratio:16/9;">
+      <iframe
+            loading="lazy" title="Gumlet video player"
+            src="https://play.gumlet.io/embed/69d657b315722ddd1388dfb8"
+            style="border:none; position: absolute; top: 0; left: 0; height: 100%; width: 100%;"
+          referrerpolicy="origin"
+          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen;clipboard-write;">
+          </iframe>
+    </div>
+
