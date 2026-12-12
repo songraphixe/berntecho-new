@@ -1314,3 +1314,48 @@ button { cursor:pointer; border:none; background:none; }
 .legal strong { color:var(--text); }
 
 [hidden] { display: none !important; }
+
+/* ── Projects page ─────────────────────────────────────────────── */
+.proj-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+@media (max-width: 1024px) { .proj-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px)  { .proj-grid { grid-template-columns: 1fr; } }
+.proj-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.proj-card-img { aspect-ratio: 4/3; background: #111; overflow: hidden; }
+.proj-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.proj-card:hover .proj-card-img img { transform: scale(1.05); }
+.proj-card-body { padding: 18px 20px 22px; }
+.proj-card-cat {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #E8591A; margin-bottom: 8px;
+}
+.proj-card h3 { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
+.proj-card-meta { font-size: 12.5px; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
+.proj-card p { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.65); margin: 0; }
+
+.proj-filters { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:32px; }
+.proj-filters:empty { display:none; }
+.proj-filter {
+  padding:9px 20px; border-radius:9999px; border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.55); font-size:13px; font-weight:600; cursor:pointer;
+}
+.proj-filter.active, .proj-filter:hover { background:rgba(208,82,21,0.15); border-color:rgba(208,82,21,0.4); color:#D05215; }
+html.light-mode .proj-card { background:#fff; border-color:rgba(0,0,0,0.08); }
+html.light-mode .proj-card p { color:rgba(0,0,0,0.65); }
+html.light-mode .proj-card-meta { color:rgba(0,0,0,0.45); }
+html.light-mode .proj-filter { background:rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.1); color:rgba(0,0,0,0.6); }
+
+/* Footer admin key: deliberately faint */
+.footer-bottom a.admin-key { text-decoration:none; opacity:0.12; font-size:9px; margin-left:10px; vertical-align:middle; transition:opacity .2s; }
+.footer-bottom a.admin-key:hover, .footer-bottom a.admin-key:focus-visible { opacity:0.7; }
+@media (max-width:1240px) { .navbar-nav li a { font-size:12.5px; padding:0 8px; } }

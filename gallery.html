@@ -113,34 +113,6 @@
       opacity: 1;
     }
 
-    /* Featured projects (from the admin dashboard) */
-    .proj-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-    @media (max-width: 1024px) { .proj-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 600px)  { .proj-grid { grid-template-columns: 1fr; } }
-    .proj-card {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .proj-card-img { aspect-ratio: 4/3; background: #111; overflow: hidden; }
-    .proj-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
-    .proj-card:hover .proj-card-img img { transform: scale(1.05); }
-    .proj-card-body { padding: 18px 20px 22px; }
-    .proj-card-cat {
-      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; color: #E8591A; margin-bottom: 8px;
-    }
-    .proj-card h3 { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
-    .proj-card-meta { font-size: 12.5px; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
-    .proj-card p { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.65); margin: 0; }
-
     /* Video grid */
     .video-grid {
       display: grid;
@@ -344,6 +316,7 @@
       <li><a href="shop.html"     class="nav-link">Shop</a></li>
       <li><a href="training.html" class="nav-link">Training</a></li>
       <li><a href="gallery.html"  class="nav-link active">Gallery</a></li>
+      <li><a href="projects.html" class="nav-link">Projects</a></li>
       <li><a href="blog.html"     class="nav-link">Blog</a></li>
       <li><a href="faq.html"      class="nav-link">FAQ</a></li>
       <li><a href="contact.html"  class="nav-link">Contact</a></li>
@@ -362,6 +335,7 @@
   <a href="shop.html"     class="nav-link">Shop</a>
   <a href="training.html" class="nav-link">Training</a>
   <a href="gallery.html"  class="nav-link active">Gallery</a>
+  <a href="projects.html" class="nav-link">Projects</a>
   <a href="blog.html"     class="nav-link">Blog</a>
   <a href="faq.html"      class="nav-link">FAQ</a>
   <a href="contact.html"  class="nav-link">Contact</a>
@@ -380,20 +354,6 @@
     <p>Real installations. Real results. A showcase of our work across Ghana.</p>
     <nav class="breadcrumb"><a href="index.html">Home</a><i class="fas fa-chevron-right"></i><span>Gallery</span></nav>
   </div></div>
-</section>
-
-<!-- ═══════════════════════════════════════════
-     FEATURED PROJECTS (filled from Firebase; hidden when there are none)
-═══════════════════════════════════════════ -->
-<section class="section section-dark" id="featured-projects" hidden>
-  <div class="container">
-    <div class="s-head center">
-      <span class="s-tag"><i class="fas fa-circle-dot"></i> Recent Work</span>
-      <h2 class="s-title">Featured <span>Projects</span></h2>
-      <p class="s-sub">A selection of recent installations for homes and businesses across Ghana.</p>
-    </div>
-    <div class="proj-grid" id="proj-grid"></div>
-  </div>
 </section>
 
 <!-- ═══════════════════════════════════════════
@@ -520,7 +480,7 @@
           <a href="services.html">Services</a>
           <a href="training.html">Training</a>
           <a href="shop.html">Shop</a>
-          <a href="gallery.html">Gallery</a>
+          <a href="gallery.html">Gallery</a><a href="projects.html">Projects</a>
           <a href="blog.html">Blog</a>
           <a href="faq.html">FAQ</a>
           <a href="contact.html">Contact</a>
@@ -549,7 +509,7 @@
       </div>
     </div>
   </div>
-  <div class="footer-bottom"><div class="container">&copy; <span class="js-year">2026</span> BESITS — Berntecho Electronic Security &amp; IT Solutions. All rights reserved. &nbsp;·&nbsp; <a href="terms.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a></div></div>
+  <div class="footer-bottom"><div class="container">&copy; <span class="js-year">2026</span> BESITS — Berntecho Electronic Security &amp; IT Solutions. All rights reserved. &nbsp;·&nbsp; <a href="terms.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a> <a href="admin.html" class="admin-key" aria-label="Staff sign-in" title="Staff sign-in"><i class="fas fa-key"></i></a></div></div>
 </footer>
 
 <!-- LIGHTBOX -->

@@ -49,7 +49,7 @@ In Firestore open **Indexes → Composite → Create index** and create these th
 | `products` | `is_published` Ascending | `sort_order` Ascending |
 | `blogPosts` | `is_published` Ascending | `published_at` **Descending** |
 
-Each takes a few minutes to build. Until an index is ready, that list falls back to the built-in content (shop and blog) or stays hidden (projects).
+Each takes a few minutes to build. Until an index is ready, that list falls back to the built-in content (shop and blog) or the sample cards (projects).
 
 > **Already did steps 4–5 before the shop/blog/gallery update?** Publish [`firestore.rules`](../firestore.rules) again (it now covers products, blog posts and gallery items), and add the `products` and `blogPosts` indexes above.
 
@@ -109,7 +109,8 @@ Come back to this step whenever billing is linked. Existing projects keep workin
 6. **Shop products.** Open **Products / Shop**. The first time, click **Import Default Products**, then edit and click **Save & Publish**. Check `/shop` shows your changes.
 7. **Blog.** Open **Blog / Articles → New Article**, write a short test post, and save. It appears on `/blog`, and opens at `/article?slug=…`. Untick **Published** to keep it as a draft.
 8. **Gallery.** Open **Gallery → Add Photo**, enter `MEDIA/work pics/128417.jpg`, and check it appears first on `/gallery`.
-9. **Add a sample project.** In the dashboard open **Projects**, fill in a title, category and summary, set the image to `MEDIA/work pics/128416.jpg`, leave **Show on the website** ticked, and click **Save Project**. Open `/gallery`: it appears under **Featured Projects** at the top. Click **Hide** in the dashboard and it disappears on the next reload. The Featured Projects section stays hidden while no projects are live.
+9. **Add a sample project.** In the dashboard open **Projects**, fill in a title, category and summary, set the image to `MEDIA/work pics/128416.jpg`, leave **Show on the website** ticked, and click **Save Project**. Open `/projects`: your project replaces the sample cards. Click **Hide** in the dashboard and it disappears on the next reload; when no project is live, the sample cards come back.
+10. **Getting to the dashboard.** Every page has a small, faint key icon at the very end of the footer, after “Privacy Policy”. Click it to open the sign-in page, or go straight to `/admin`. Locally that is `http://localhost:3000/admin.html`.
 
 Optional: the rules can also be deployed from the command line:
 ```bash
