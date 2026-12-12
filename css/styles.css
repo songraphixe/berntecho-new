@@ -1356,6 +1356,6 @@ html.light-mode .proj-card-meta { color:rgba(0,0,0,0.45); }
 html.light-mode .proj-filter { background:rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.1); color:rgba(0,0,0,0.6); }
 
 /* Footer admin key: deliberately faint */
-.footer-bottom a.admin-key { text-decoration:none; opacity:0.12; font-size:9px; margin-left:10px; vertical-align:middle; transition:opacity .2s; }
-.footer-bottom a.admin-key:hover, .footer-bottom a.admin-key:focus-visible { opacity:0.7; }
+.footer-bottom a.admin-key { text-decoration:none; color:#8a8a8a; font-size:12px; margin-left:12px; vertical-align:middle; transition:color .2s; }
+.footer-bottom a.admin-key:hover, .footer-bottom a.admin-key:focus-visible { color:var(--orange); }
 @media (max-width:1240px) { .navbar-nav li a { font-size:12.5px; padding:0 8px; } }
