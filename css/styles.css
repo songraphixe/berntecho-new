@@ -674,7 +674,12 @@ button { cursor:pointer; border:none; background:none; }
   -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 75%);
 }
 
-.hero-content { position:relative; z-index:2; max-width: min(580px, 56%); padding: 120px 0 80px; }
+.hero-layout {
+  position:relative; z-index:2; width:100%;
+  display:grid; grid-template-columns:minmax(0,1fr) 300px;
+  gap:56px; align-items:center;
+}
+.hero-content { position:relative; z-index:2; min-width:0; padding: 120px 0 80px; }
 
 .hero-badge {
   display: inline-flex; align-items:center; gap:8px;
@@ -691,18 +696,24 @@ button { cursor:pointer; border:none; background:none; }
 
 .hero-title {
   font-family: var(--font-head);
-  font-size: clamp(40px, 6.5vw, 82px);
+  font-size: clamp(38px, 4.8vw, 66px);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.03em;
   color: var(--text);
   margin-bottom: 28px;
 }
+.hero-title .line1,
+.hero-title .line3 { display:block; }
+/* The cycling word always sits on one line of fixed height, so changing
+   words never changes the page height (no scroll jump below the hero). */
 .hero-title .line2 {
   display: block;
   color: var(--orange);
   font-style: italic;
-  min-height: 1.1em;
+  white-space: nowrap;
+  height: 1.12em;
+  overflow: visible;
 }
 .hero-title .cursor {
   display: inline-block;
@@ -739,15 +750,13 @@ button { cursor:pointer; border:none; background:none; }
 
 /* Floating cards (hero right) */
 .hero-cards {
-  position:absolute; right:0; top:50%; transform:translateY(-50%);
-  width: 40%; z-index:2;
-  display:flex; flex-direction:column; gap:16px;
-  padding-right: 28px;
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; gap:14px;
 }
 .hero-card {
   background: var(--glass-2); border:1px solid var(--border-2);
   backdrop-filter: blur(20px);
-  border-radius: var(--r-md); padding:20px 22px;
+  border-radius: var(--r-md); padding:16px 18px;
   display:flex; align-items:center; gap:14px;
   transition: all var(--t-md) var(--ease);
   animation: cardFloat var(--float-dur, 6s) ease-in-out infinite alternate;
@@ -1161,6 +1170,8 @@ button { cursor:pointer; border:none; background:none; }
   .stats-grid { grid-template-columns:repeat(2,1fr); gap:28px; }
   .contact-layout { grid-template-columns:1fr; }
   .hero-cards { display:none; }
+  .hero-layout { grid-template-columns:1fr; }
+  .hero-content { max-width:680px; }
   .about-grid,.training-grid { gap:48px; }
   .mv-grid { grid-template-columns:1fr; }
 }

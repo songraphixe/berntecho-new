@@ -222,17 +222,37 @@
     const el = document.querySelector('.cycle-word-text');
     if (!el) return;
 
-    let words;
-    try { words = JSON.parse(el.dataset.words || '[]'); } catch { words = []; }
-    if (!words.length) {
-      words = ["CCTV Systems","Smart Homes","GPS Tracking","Solar Power","IT Networks"];
+    const line = el.closest('.line2') || el.parentElement;
+    let words = readWords();
+
+    function readWords() {
+      let w;
+      try { w = JSON.parse(el.dataset.words || '[]'); } catch { w = []; }
+      return w.length ? w : ["CCTV Systems","Smart Homes","GPS Tracking","Solar Power","IT Networks"];
     }
 
-    const cursor = document.querySelector('.tw-cursor');
+    // Shrink the cycling line if its longest word would not fit on one line
+    // (e.g. a long word set in the dashboard), so the hero never changes height.
+    function fit() {
+      const shown = el.textContent;
+      const longest = words.reduce((a, w) => (w.length > a.length ? w : a), '');
+      line.style.fontSize = '';
+      el.textContent = longest;
+      const over = line.scrollWidth / Math.max(1, line.clientWidth);
+      if (over > 1) line.style.fontSize = (0.98 / over).toFixed(3) + 'em';
+      el.textContent = shown;
+    }
+    fit();
+    window.addEventListener('resize', fit);
+
     let wi = 0, ci = 0, deleting = false, paused = false;
 
     function tick() {
       if (paused) return;
+      if (!deleting && ci === 0) {
+        const fresh = readWords();
+        if (fresh.join('|') !== words.join('|')) { words = fresh; wi %= words.length; fit(); }
+      }
       const word = words[wi];
 
       if (!deleting) {

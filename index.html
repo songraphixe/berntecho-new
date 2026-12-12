@@ -172,7 +172,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
   <script>if(localStorage.getItem("besits-theme")==="light")document.documentElement.classList.add("light-mode");</script>
   <style>
     /* ── Orb 1 floats from bottom center ── */
@@ -255,7 +255,7 @@
   </div>
   <div class="hero-grid"></div>
 
-  <div class="container" style="position:relative;z-index:2;">
+  <div class="container hero-layout">
     <div class="hero-content">
       <div class="hero-badge">
         <span>Ghana's #1 Security &amp; IT Company</span>
@@ -263,11 +263,11 @@
       </div>
 
       <h1 class="hero-title">
-        We Secure &amp; Power<br>
+        <span class="line1">We Secure &amp; Power</span>
         <span class="line2">
           <span class="cycle-word-text" data-words='["CCTV Systems","Smart Homes","GPS Tracking","Solar Power","IT Networks"]'></span><span class="tw-cursor"></span>
         </span>
-        Across Ghana.
+        <span class="line3">Across Ghana.</span>
       </h1>
 
       <p class="hero-sub">
@@ -298,25 +298,25 @@
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Floating service cards (right side, desktop) -->
-  <div class="hero-cards">
-    <div class="hero-card" style="--float-dur:7s">
-      <div class="hero-card-icon"><i class="fas fa-video"></i></div>
-      <div><h4>CCTV Installation</h4><p>HD &amp; IP systems</p></div>
-    </div>
-    <div class="hero-card" style="--float-dur:9s;animation-delay:-2s">
-      <div class="hero-card-icon"><i class="fas fa-house-signal"></i></div>
-      <div><h4>Smart Homes</h4><p>Full automation</p></div>
-    </div>
-    <div class="hero-card" style="--float-dur:6s;animation-delay:-4s">
-      <div class="hero-card-icon"><i class="fas fa-solar-panel"></i></div>
-      <div><h4>Solar Systems</h4><p>Off-grid &amp; hybrid</p></div>
-    </div>
-    <div class="hero-card" style="--float-dur:8s;animation-delay:-1s">
-      <div class="hero-card-icon"><i class="fas fa-location-dot"></i></div>
-      <div><h4>GPS Tracking</h4><p>Real-time fleet</p></div>
+    <!-- Floating service cards (right side, desktop) -->
+    <div class="hero-cards">
+      <div class="hero-card" style="--float-dur:7s">
+        <div class="hero-card-icon"><i class="fas fa-video"></i></div>
+        <div><h4>CCTV Installation</h4><p>HD &amp; IP systems</p></div>
+      </div>
+      <div class="hero-card" style="--float-dur:9s;animation-delay:-2s">
+        <div class="hero-card-icon"><i class="fas fa-house-signal"></i></div>
+        <div><h4>Smart Homes</h4><p>Full automation</p></div>
+      </div>
+      <div class="hero-card" style="--float-dur:6s;animation-delay:-4s">
+        <div class="hero-card-icon"><i class="fas fa-solar-panel"></i></div>
+        <div><h4>Solar Systems</h4><p>Off-grid &amp; hybrid</p></div>
+      </div>
+      <div class="hero-card" style="--float-dur:8s;animation-delay:-1s">
+        <div class="hero-card-icon"><i class="fas fa-location-dot"></i></div>
+        <div><h4>GPS Tracking</h4><p>Real-time fleet</p></div>
+      </div>
     </div>
   </div>
 </section>
@@ -596,7 +596,7 @@
 </div>
 
 <script src="js/site-defaults.js?v=3" defer></script>
-<script src="js/main.js?v=3" defer></script>
+<script src="js/main.js?v=4" defer></script>
 <script type="module" src="js/db.js?v=3"></script>
 </body>
 </html>
